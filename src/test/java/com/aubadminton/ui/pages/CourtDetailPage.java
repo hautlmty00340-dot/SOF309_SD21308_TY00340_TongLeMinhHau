@@ -38,6 +38,24 @@ public class CourtDetailPage {
         return waitLoaded();
     }
 
+    /** Mở trang mà không chờ tên sân (dùng cho mã sân không tồn tại — tên sân sẽ không bao giờ tải xong). */
+    public CourtDetailPage openWithoutWaiting(long courtId) {
+        driver.get(baseUrl + "/court-detail.html?id=" + courtId);
+        return this;
+    }
+
+    /**
+     * Nhập giờ bắt đầu/kết thúc tùy ý (ví dụ "19:00", "19:29"). input type=time phụ thuộc định dạng giờ
+     * của máy nên đặt giá trị bằng JavaScript, rồi phát sự kiện change như khi người dùng chọn giờ.
+     */
+    public CourtDetailPage setTimes(String start, String end) {
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript("arguments[0].value = arguments[1];", driver.findElement(START), start);
+        js.executeScript("arguments[0].value = arguments[1];"
+                + "arguments[0].dispatchEvent(new Event('change', {bubbles: true}));", driver.findElement(END), end);
+        return this;
+    }
+
     /** Chờ tên sân được tải từ API (thay cho chữ "Đang tải tên sân..."). */
     public CourtDetailPage waitLoaded() {
         wait.until(d -> {
@@ -89,6 +107,12 @@ public class CourtDetailPage {
         Ui.click(driver, driver.findElement(
                 By.xpath("//div[contains(@class,'pay-option') and contains(., '" + label + "')]")));
         return this;
+    }
+
+    /** Thông báo kiểm tra bắt buộc của trình duyệt cho ô Giờ Bắt Đầu (rỗng nếu ô hợp lệ). */
+    public String startTimeValidationMessage() {
+        return (String) ((JavascriptExecutor) driver)
+                .executeScript("return arguments[0].validationMessage;", driver.findElement(START));
     }
 
     public String startTime() {

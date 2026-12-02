@@ -3,6 +3,7 @@ package com.aubadminton.ui.pages;
 import java.time.Duration;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -49,6 +50,25 @@ public class SignupPage {
 
     public void submit() {
         Ui.click(driver, driver.findElement(SUBMIT));
+    }
+
+    /**
+     * Thông báo thành công chỉ hiện khoảng 1,5 giây rồi trang tự chuyển sang login.html, máy chậm có thể
+     * bỏ lỡ. Hàm này cài bộ theo dõi lưu nội dung thông báo vào sessionStorage (còn giữ sau khi chuyển trang).
+     */
+    public SignupPage recordMessages() {
+        ((JavascriptExecutor) driver).executeScript(
+                "sessionStorage.removeItem('selSignupMsg');"
+                        + "new MutationObserver(() => { const m = document.getElementById('signup-msg-global');"
+                        + "  if (m && m.textContent) sessionStorage.setItem('selSignupMsg', m.textContent); })"
+                        + ".observe(document.body, {childList: true, subtree: true, characterData: true});");
+        return this;
+    }
+
+    /** Nội dung thông báo đã ghi lại bởi {@link #recordMessages()} (đọc được cả sau khi chuyển trang). */
+    public String recordedMessage() {
+        Object text = ((JavascriptExecutor) driver).executeScript("return sessionStorage.getItem('selSignupMsg');");
+        return text == null ? "" : text.toString();
     }
 
     public String waitForGlobalMessage() {

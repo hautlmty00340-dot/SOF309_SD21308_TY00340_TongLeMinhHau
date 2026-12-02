@@ -76,8 +76,8 @@ Mục lục:
 | ID | Tính năng | Tiền điều kiện | Thao tác | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|---|
 | W1-BOOK-01 | Đặt sân hợp lệ | Đã đăng nhập khách hàng | Mở chi tiết sân, chọn ngày tương lai, khung 19:00 (19:00–20:30), chọn Ví MoMo, bấm Xác Nhận Đặt Sân | Ô Người đặt/SĐT tự điền; tổng tiền = giá/giờ × 1,5; hiện "Đặt Sân Thành Công!" với mã `#BK-…`; lịch xuất hiện trong Lịch Đặt Sân | Đạt |
-| W1-BOOK-02 | Thiếu giờ chơi | Đã đăng nhập khách hàng | Không chọn giờ, bấm Xác Nhận Đặt Sân | Cảnh báo "Ngày hoặc khung giờ không hợp lệ"; không tạo lịch | Chưa chạy |
-| W1-BOOK-03 | Thời lượng không hợp lệ | Đã đăng nhập khách hàng | Thử riêng: giờ kết thúc trước giờ bắt đầu; thời lượng 29 phút | Cảnh báo giờ không hợp lệ / thời lượng phải từ 30 phút; không tạo lịch | Chưa chạy |
+| W1-BOOK-02 | Thiếu giờ chơi | Đã đăng nhập khách hàng | Không chọn giờ, bấm Xác Nhận Đặt Sân | Trình duyệt chặn gửi và nhắc điền ô Giờ Bắt Đầu (ô bắt buộc); không tạo lịch | Chưa chạy |
+| W1-BOOK-03 | Thời lượng không hợp lệ | Đã đăng nhập khách hàng | Thử riêng: giờ kết thúc trước giờ bắt đầu; thời lượng 29 phút | Kết thúc trước bắt đầu: cảnh báo "Giờ kết thúc phải lớn hơn giờ bắt đầu!" và "Ngày hoặc khung giờ không hợp lệ"; 29 phút: cảnh báo thời lượng từ 30 phút; không tạo lịch | Chưa chạy |
 | W1-BOOK-04 | Thời lượng biên hợp lệ | Đã đăng nhập khách hàng | Đặt riêng 30 phút và 12 giờ (08:00–20:00) | Cả hai đặt thành công, tổng tiền đúng | Chưa chạy |
 | W1-BOOK-05 | Đặt ngày đã qua | Đã đăng nhập khách hàng | Chọn ngày hôm qua, bấm đặt | Cảnh báo phải chọn khung giờ trong tương lai; không tạo lịch | Chưa chạy |
 | W1-BOOK-06 | Ngoài giờ mở cửa | Đã đăng nhập khách hàng | Chọn 05:00–06:00 hoặc 22:30–23:30 | Cảnh báo "Sân hoạt động từ 06:00 đến 23:00"; không tạo lịch | Chưa chạy |
@@ -102,14 +102,18 @@ Mục lục:
 | W1-ADMIN-03 | Admin xác nhận lịch | Đăng nhập admin; có lịch đang chờ duyệt | Trang Quản lý đặt sân: bấm xác nhận lịch | Lịch chuyển sang "Đã xác nhận"; khách thấy "XÁC NHẬN" trong Lịch Đặt Sân | Chưa chạy |
 | W1-ADMIN-04 | Khách không tự xác nhận | Khách có lịch chờ duyệt | Mở Lịch Đặt Sân | Lịch chỉ có nút Hủy, không có nút xác nhận | Đạt |
 | W1-ADMIN-06 | Khách tự hủy lịch | Khách có lịch trong tương lai | Lịch Đặt Sân: bấm nút hủy, đồng ý | Hiện "Đã hủy lịch thành công"; lịch chuyển "ĐÃ HỦY"; ô Đã Hủy tăng 1 | Đạt |
-| W1-ADMIN-07 | Lịch đã hủy không xác nhận lại được | Đăng nhập admin; có lịch đã hủy | Trang Quản lý đặt sân: xem lịch đã hủy | Không có nút xác nhận cho lịch đã hủy | Chưa chạy |
+| W1-ADMIN-07 | Lịch đã hủy không xác nhận lại được | Đăng nhập admin; có lịch đã hủy | Trang Quản lý đặt sân: xem lịch đã hủy | Trạng thái "Đã Hủy"; không có nút Duyệt hay Hủy cho lịch đó | Chưa chạy |
+
+Các ca cần admin (W1-BOOK-10, W1-ADMIN-02, 03, 07) có test Selenium trong `AdminSeleniumTest`, nhưng chỉ chạy khi truyền
+mật khẩu admin: `mvn test "-Dtest=AdminSeleniumTest" "-Dau.adminPassword=<mật khẩu admin>"`. Mật khẩu không được ghi trong code.
 
 ---
 
 ## 6. Kiểm thử tự động bằng Selenium
 
 Code nằm ở `src/test/java/com/aubadminton/ui/`:
-- `pages/`: Page Object cho từng trang (`LoginPage`, `SignupPage`, `CourtsPage`, `CourtDetailPage`, `BookingHistoryPage`).
+- `pages/`: Page Object cho từng trang (`LoginPage`, `SignupPage`, `CourtsPage`, `CourtDetailPage`, `BookingHistoryPage`,
+  `AdminCourtsPage`, `AdminBookingsPage`).
 - `BaseSeleniumTest`: mở/đóng Chrome, bỏ qua test nếu web chưa chạy, tạo và dọn tài khoản test `sel_...`.
 - `ScreenshotExtension`: chụp màn hình cuối mỗi test vào `target/selenium-screenshots/` làm bằng chứng.
 
@@ -123,19 +127,32 @@ Cách chạy: bật web, rồi chạy `mvn test` (thêm `"-Dselenium.headless=fa
 | W1-COURT-02 | `CourtsSeleniumTest` → `clickingCourtOpensMatchingDetailPage` |
 | W1-AUTH-01 | `SignupSeleniumTest` → `validSignupRedirectsToLogin` |
 | W1-AUTH-02 | `SignupSeleniumTest` → `emptyFormShowsFieldErrors`; `LoginSeleniumTest` → `emptyLoginShowsFieldErrors` |
+| W1-AUTH-03 | `SignupSeleniumTest` → `invalidFullnameIsRejected` (3 lần: `A`, `<b>Tester</b>`, `Tester > Admin`) |
 | W1-AUTH-04 | `SignupSeleniumTest` → `shortPasswordAndMismatchAreRejected` |
 | W1-AUTH-05 | `SignupSeleniumTest` → `invalidVietnamesePhoneIsRejected` |
 | W1-AUTH-06 | `SignupSeleniumTest` → `duplicateUsernameShowsConflictMessage` |
+| W1-AUTH-07 | `SignupSeleniumTest` → `duplicatePhoneShowsConflictMessage` |
 | W1-AUTH-08 | `LoginSeleniumTest` → `validLoginShowsAccount` |
 | W1-AUTH-09 | `LoginSeleniumTest` → `wrongPasswordShowsError`, `unknownUsernameShowsError` |
 | W1-AUTH-10 | `LoginSeleniumTest` → `logoutFromAccountMenuEndsSession` |
 | W1-BOOK-01 | `BookingSeleniumTest` → `userBooksCourtAndSeesItInHistory` |
+| W1-BOOK-02 | `BookingValidationSeleniumTest` → `missingTimeIsRejected` |
+| W1-BOOK-03 | `BookingValidationSeleniumTest` → `endBeforeStartIsRejected`, `durationOf29MinutesIsRejected` |
+| W1-BOOK-04 | `BookingValidationSeleniumTest` → `boundaryDurationsCanBeBooked` |
+| W1-BOOK-05 | `BookingValidationSeleniumTest` → `pastDateIsRejected` |
+| W1-BOOK-06 | `BookingValidationSeleniumTest` → `outsideOpeningHoursIsRejected` |
+| W1-BOOK-07 | `BookingValidationSeleniumTest` → `unknownCourtIsRejected` |
 | W1-BOOK-08 | `BookingSeleniumTest` → `bookingSameSlotTwiceShowsConflict` |
+| W1-BOOK-09 | `BookingValidationSeleniumTest` → `adjacentSlotCanBeBooked`, `cancelledSlotCanBeBookedAgain` |
+| W1-BOOK-10 | `AdminSeleniumTest` → `adminCannotBook` (cần mật khẩu admin) |
 | W1-BOOK-11 | `BookingSeleniumTest` → `guestCannotSubmitBooking` |
 | W1-BOOK-12 | `BookingSeleniumTest` → `historyShowsOnlyCurrentUsersBookings` |
 | W1-BOOK-14 | `BookingSeleniumTest` → `guestHistoryRedirectsToLogin` |
 | W1-ADMIN-01 | `AdminAccessSeleniumTest` → `guestIsRedirectedFromAdminPages`, `regularUserIsRedirectedFromAdminPages` |
+| W1-ADMIN-02 | `AdminSeleniumTest` → `adminManagesCourt` (cần mật khẩu admin) |
+| W1-ADMIN-03 | `AdminSeleniumTest` → `adminApprovesPendingBooking` (cần mật khẩu admin) |
 | W1-ADMIN-04, W1-ADMIN-06 | `BookingSeleniumTest` → `userCancelsOwnBookingFromHistory` |
+| W1-ADMIN-07 | `AdminSeleniumTest` → `cancelledBookingCannotBeApproved` (cần mật khẩu admin) |
 
 ### Ghi nhận khi chạy
 

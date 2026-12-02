@@ -64,6 +64,12 @@ Yêu cầu: ứng dụng đang chạy ở <http://127.0.0.1:8080> (xem phần Ch
    mvn test "-Dtest=BookingSeleniumTest"
    ```
 
+   Các test cần tài khoản admin (lớp `AdminSeleniumTest`) chỉ chạy khi truyền mật khẩu admin, nếu không sẽ được bỏ qua:
+
+   ```powershell
+   mvn test "-Dau.adminPassword=mat-khau-admin"
+   ```
+
 3. Xem kết quả:
    - Báo cáo JUnit: `target/surefire-reports/`.
    - Ảnh chụp màn hình cuối mỗi test (đuôi `_PASS`/`_FAIL`): `target/selenium-screenshots/`.

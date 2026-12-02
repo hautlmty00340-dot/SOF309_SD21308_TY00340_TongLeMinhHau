@@ -4,11 +4,16 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
+import com.aubadminton.ui.pages.CourtDetailPage;
+import com.aubadminton.ui.pages.CourtsPage;
+import com.aubadminton.ui.pages.LoginPage;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
@@ -145,8 +150,12 @@ public abstract class BaseSeleniumTest {
         createdAccounts.add(new String[] {username, password});
     }
 
-    /** Tạo nhanh một tài khoản user qua API (fixture), trả về username. */
-    protected String createUserFixture(String fullname) {
+    /** Tài khoản khách hàng do test tạo; phone dạng 0xxxxxxxxx. */
+    protected record TestAccount(String username, String phone) {
+    }
+
+    /** Tạo nhanh một tài khoản khách hàng (fixture, không phải thao tác cần kiểm tra). */
+    protected TestAccount createAccountFixture(String fullname) {
         String username = "sel_" + uniqueSuffix();
         String phone = "0" + randomVnMobileWithoutZero();
         ApiResponse res = api("POST", "/api/auth/register", Map.of(
@@ -155,7 +164,55 @@ public abstract class BaseSeleniumTest {
             throw new IllegalStateException("Không tạo được tài khoản fixture: " + res);
         }
         trackAccount(username, TEST_PASSWORD);
+        return new TestAccount(username, phone);
+    }
+
+    /** Tạo nhanh một tài khoản khách hàng, trả về tên đăng nhập. */
+    protected String createUserFixture(String fullname) {
+        return createAccountFixture(fullname).username();
+    }
+
+    // ---------------------------------------------------------------- thao tác dùng chung cho đặt sân
+
+    protected static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
+
+    /** Ngày xa trong tương lai, chọn ngẫu nhiên để không trùng lịch của lần chạy khác. */
+    protected static LocalDate futureDate() {
+        return LocalDate.now(VN).plusDays(ThreadLocalRandom.current().nextInt(120, 400));
+    }
+
+    /** Đọc sân đầu tiên trên trang Danh Sách Sân. */
+    protected CourtsPage.CourtInfo firstCourt() {
+        return new CourtsPage(driver, BASE_URL).open().courtAt(0);
+    }
+
+    /** Tạo tài khoản khách hàng mới và đăng nhập qua trang Đăng nhập; trả về tên đăng nhập. */
+    protected String loginAsNewUser(String fullname) {
+        String username = createUserFixture(fullname);
+        new LoginPage(driver, BASE_URL).open().loginSuccessfully(username, TEST_PASSWORD);
         return username;
+    }
+
+    /** Đặt sân theo khung giờ gợi ý (ví dụ "19:00") và trả về mã #BK-… trong hộp thoại thành công. */
+    protected String book(long courtId, LocalDate date, String slot) {
+        CourtDetailPage detail = new CourtDetailPage(driver, BASE_URL).open(courtId).waitForCustomer();
+        detail.setDate(date).chooseSlot(slot).submit();
+        return detail.waitForSuccessCode();
+    }
+
+    // ---------------------------------------------------------------- tài khoản admin
+
+    /**
+     * Mật khẩu admin không ghi trong code: truyền khi chạy bằng
+     * {@code mvn test "-Dau.adminPassword=..."} (tên đăng nhập mặc định {@code admin}, đổi bằng {@code -Dau.adminUser}).
+     * Không truyền thì các test cần admin được bỏ qua.
+     */
+    protected static final String ADMIN_USER = System.getProperty("au.adminUser", "admin");
+    protected static final String ADMIN_PASSWORD = System.getProperty("au.adminPassword", "");
+
+    protected static void requireAdminCredentials() {
+        Assumptions.assumeFalse(ADMIN_PASSWORD.isBlank(),
+                "Bỏ qua test cần admin: chạy kèm -Dau.adminPassword=<mật khẩu admin>");
     }
 
     /** Hủy các booking còn hiệu lực rồi xóa tài khoản (API yêu cầu không còn lịch chưa kết thúc). */

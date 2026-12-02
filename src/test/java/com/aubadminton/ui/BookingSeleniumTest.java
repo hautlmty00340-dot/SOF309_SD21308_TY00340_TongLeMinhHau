@@ -1,13 +1,10 @@
 package com.aubadminton.ui;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.concurrent.ThreadLocalRandom;
 
 import com.aubadminton.ui.pages.BookingHistoryPage;
 import com.aubadminton.ui.pages.CourtDetailPage;
 import com.aubadminton.ui.pages.CourtsPage;
-import com.aubadminton.ui.pages.LoginPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -21,30 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("W1-BOOK — Đặt sân qua giao diện")
 class BookingSeleniumTest extends BaseSeleniumTest {
-    private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
-
-    /** Ngày xa trong tương lai, chọn ngẫu nhiên để không trùng lịch của lần chạy khác. */
-    private static LocalDate futureDate() {
-        return LocalDate.now(VN).plusDays(ThreadLocalRandom.current().nextInt(120, 400));
-    }
-
-    /** Đọc sân đầu tiên trên trang Danh Sách Sân. */
-    private CourtsPage.CourtInfo firstCourt() {
-        return new CourtsPage(driver, BASE_URL).open().courtAt(0);
-    }
-
-    private void loginAsNewUser(String fullname) {
-        String username = createUserFixture(fullname);
-        new LoginPage(driver, BASE_URL).open().loginSuccessfully(username, TEST_PASSWORD);
-    }
-
-    /** Đặt sân trên trang chi tiết và trả về mã #BK-… hiện trong hộp thoại thành công. */
-    private String book(long courtId, LocalDate date, String slot) {
-        CourtDetailPage detail = new CourtDetailPage(driver, BASE_URL).open(courtId).waitForCustomer();
-        detail.setDate(date).chooseSlot(slot).submit();
-        return detail.waitForSuccessCode();
-    }
-
     @Test
     @DisplayName("W1-BOOK-01: User đặt sân hợp lệ, thấy mã đặt sân và lịch xuất hiện trong Lịch Sử")
     void userBooksCourtAndSeesItInHistory() {
