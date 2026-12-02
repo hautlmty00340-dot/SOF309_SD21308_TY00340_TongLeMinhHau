@@ -101,6 +101,16 @@
                                 <suiteXmlFile>testng.xml</suiteXmlFile>
                             </suiteXmlFiles>
                         </configuration>
+                        <dependencies>
+                            <!-- Ca JUnit5 va TestNG deu co tren classpath nen Surefire se auto-detect
+                                 nham sang JUnitPlatformProvider va bo qua testng.xml; khai bao them
+                                 provider nay de ep dung TestNG khi chay profile ui-smoke. -->
+                            <dependency>
+                                <groupId>org.apache.maven.surefire</groupId>
+                                <artifactId>surefire-testng</artifactId>
+                                <version>3.1.2</version>
+                            </dependency>
+                        </dependencies>
                     </plugin>
                 </plugins>
             </build>

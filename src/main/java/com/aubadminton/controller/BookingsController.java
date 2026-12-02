@@ -127,8 +127,16 @@ public class BookingsController {
 
 
         Map<String, String> options = settings.values();
-        LocalTime opening = LocalTime.parse(options.get("open_time"));
-        LocalTime closing = LocalTime.parse(options.get("close_time"));
+        LocalTime opening, closing;
+        try {
+            opening = LocalTime.parse(options.get("open_time"));
+            closing = LocalTime.parse(options.get("close_time"));
+        } catch (Exception e) {
+            LOG.error("Invalid opening hours configuration: open_time={}, close_time={}",
+                    options.get("open_time"), options.get("close_time"), e);
+            return ResponseEntity.internalServerError().body(result(false,
+                    "Cấu hình giờ mở cửa không hợp lệ. Vui lòng liên hệ quản trị viên."));
+        }
         if (start.isBefore(opening) || end.isAfter(closing))
             return ResponseEntity.badRequest().body(result(false, "Sân hoạt động từ " + opening + " đến " + closing));
         String sqlDay = day.toString();

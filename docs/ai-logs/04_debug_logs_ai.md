@@ -43,9 +43,9 @@ chế mạng dạng sandbox), Tomcat bind cổng 8080 bình thường như đã 
 - Không đổi `Caused by` thành đã sửa; mục này chỉ ghi nhận **nguyên nhân môi trường**, không phải bug cần
   fix trong code.
 
-## Lỗi 2 — Test JUnit `testCreateBookingReturnsControlledErrorWhenOpeningHoursAreMisconfigured` vẫn đỏ (kế thừa từ Tuần 2)
+## Lỗi 2 — Test JUnit `testCreateBookingReturnsControlledErrorWhenOpeningHoursAreMisconfigured` (kế thừa từ Tuần 2, đã sửa 02/12/2026)
 
-### Hiện trạng
+### Hiện trạng ban đầu
 Khi chạy `mvn test` mặc định (không đụng tới UI), 44/45 test Controller pass, 1 test lỗi:
 ```
 DateTimeParseException: Text 'not-a-time' could not be parsed at index 0
@@ -57,11 +57,11 @@ DateTimeParseException: Text 'not-a-time' could not be parsed at index 0
 (`docs/ai-logs/02_junit_script_ai.md`, mục "Bổ sung: Test bug cấu hình giờ mở cửa — W2-BOOK-SETTINGS-01"):
 `BookingsController.createBooking()` parse `open_time`/`close_time` bằng `LocalTime.parse(...)` **ngoài**
 khối try-catch, nên dữ liệu `app_settings` sai định dạng sẽ làm lộ `DateTimeParseException` thô (HTTP 500
-whitelabel) thay vì JSON lỗi có kiểm soát. Test được viết để **giữ đỏ** nhằm ghi lại lỗi thật, đúng yêu cầu
-"chỉ viết test, không refactor code nghiệp vụ" của Tuần 2; việc sửa được đề xuất dời sang Tuần 6 (AI Code
-Review).
+whitelabel) thay vì JSON lỗi có kiểm soát.
 
-### Trạng thái
-Không sửa trong phạm vi phiên làm việc Tuần 3–5 này (ngoài phạm vi được giao). Danh sách 44/45 pass là đúng
-như kỳ vọng tại thời điểm ghi log này; không khẳng định 45/45 cho tới khi lỗi `BookingsController` được xử lý
-ở Tuần 6.
+### Trạng thái — đã sửa
+Trong phiên làm việc Tuần 3–5 (02/12/2026), người dùng yêu cầu rà lại bug còn tồn đọng; AI xác nhận lại đúng
+vị trí lỗi (`BookingsController.java:129-131`) và bọc hai lệnh `LocalTime.parse` trong một `try-catch` riêng,
+trả `ResponseEntity.internalServerError()` kèm JSON `success=false` khi parse lỗi — đúng hợp đồng mà test đã
+viết sẵn, không đổi logic nghiệp vụ nào khác. Chạy lại `mvn test`: **45/45 pass, BUILD SUCCESS**. Chi tiết fix
+xem `docs/ai-logs/02_junit_script_ai.md`.
