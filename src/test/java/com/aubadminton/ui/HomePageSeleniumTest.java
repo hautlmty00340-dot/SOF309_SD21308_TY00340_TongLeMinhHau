@@ -1,5 +1,6 @@
 package com.aubadminton.ui;
 
+import com.aubadminton.ui.pages.CourtsPage;
 import com.aubadminton.ui.pages.Ui;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -10,7 +11,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@DisplayName("W1-ENV — Trang chủ")
+@DisplayName("W1-ENV — Môi trường & trang chủ")
 class HomePageSeleniumTest extends BaseSeleniumTest {
 
     @Test
@@ -34,14 +35,18 @@ class HomePageSeleniumTest extends BaseSeleniumTest {
     }
 
     @Test
-    @DisplayName("W1-ENV-02: Số sân hoạt động được tải từ API và nút Xem Danh Sách Sân dẫn tới courts.html")
+    @DisplayName("W1-ENV-03: Trang chủ hiện số sân hoạt động và nút Xem Danh Sách Sân dẫn tới courts.html")
     void homePageLoadsCourtCountAndLinksToCourts() {
         open("/index.html");
         wait.until(d -> d.findElement(By.id("activeCourtCount")).getText().matches("\\d+"));
+        int shownCount = Integer.parseInt(driver.findElement(By.id("activeCourtCount")).getText());
 
         // Nút nằm trong khối có hiệu ứng fade-in: tìm theo DOM rồi chờ tới khi bấm được.
         By viewCourts = By.xpath("//a[contains(normalize-space(.), 'Xem Danh Sách Sân')]");
         Ui.click(driver, wait.until(ExpectedConditions.elementToBeClickable(viewCourts)));
         wait.until(d -> d.getCurrentUrl().contains("courts.html"));
+
+        int cardCount = new CourtsPage(driver, BASE_URL).waitLoaded().cards().size();
+        assertEquals(cardCount, shownCount, "Số sân ở trang chủ phải bằng số sân trong Danh Sách Sân");
     }
 }

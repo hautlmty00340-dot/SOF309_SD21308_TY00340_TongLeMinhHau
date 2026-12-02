@@ -1,7 +1,5 @@
 package com.aubadminton.ui;
 
-import java.util.Map;
-
 import com.aubadminton.ui.pages.LoginPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,7 +23,6 @@ class AdminAccessSeleniumTest extends BaseSeleniumTest {
     @DisplayName("W1-ADMIN-01: User thường mở trang admin bị chuyển tới đăng nhập")
     void regularUserIsRedirectedFromAdminPages(String page) {
         String username = createUserFixture("Regular User");
-        api("POST", "/api/auth/logout", Map.of());
         new LoginPage(driver, BASE_URL).open().loginSuccessfully(username, TEST_PASSWORD);
 
         open("/admin/" + page + ".html");

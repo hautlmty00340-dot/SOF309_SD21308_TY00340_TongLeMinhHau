@@ -24,6 +24,11 @@ public class CourtsPage {
 
     public CourtsPage open() {
         driver.get(baseUrl + "/courts.html");
+        return waitLoaded();
+    }
+
+    /** Chờ danh sách sân được tải xong. */
+    public CourtsPage waitLoaded() {
         wait.until(d -> !d.findElements(CARD).isEmpty());
         return this;
     }
@@ -41,6 +46,20 @@ public class CourtsPage {
     }
 
     public WebElement bookButtonOf(WebElement card) {
-        return card.findElement(By.linkText("Đặt Sân Ngay"));
+        return card.findElement(By.xpath(".//a[contains(normalize-space(.), 'Đặt Sân Ngay')]"));
+    }
+
+    /** Thông tin một sân đọc từ thẻ trên giao diện. */
+    public record CourtInfo(long id, String name, long pricePerHour) {
+    }
+
+    /** Đọc tên, giá/giờ và mã sân (từ link "Đặt Sân Ngay") của thẻ sân thứ {@code index}. */
+    public CourtInfo courtAt(int index) {
+        WebElement card = cards().get(index);
+        String name = card.findElement(By.className("court-title")).getText();
+        String priceDigits = priceOf(card).split("đ")[0].replaceAll("\\D", "");
+        String href = bookButtonOf(card).getAttribute("href");
+        long id = Long.parseLong(href.replaceAll(".*[?&]id=(\\d+).*", "$1"));
+        return new CourtInfo(id, name, Long.parseLong(priceDigits));
     }
 }

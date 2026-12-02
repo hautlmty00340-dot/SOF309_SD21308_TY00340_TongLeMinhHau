@@ -1,17 +1,17 @@
 package com.aubadminton.ui;
 
+import com.aubadminton.ui.pages.LoginPage;
 import com.aubadminton.ui.pages.SignupPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("W1-AUTH — Đăng ký tài khoản qua giao diện")
 class SignupSeleniumTest extends BaseSeleniumTest {
 
     @Test
-    @DisplayName("W1-AUTH-01: Đăng ký hợp lệ hiện thông báo thành công và chuyển sang trang đăng nhập")
+    @DisplayName("W1-AUTH-01: Đăng ký hợp lệ hiện thông báo thành công, chuyển sang đăng nhập và đăng nhập được")
     void validSignupRedirectsToLogin() {
         String username = "sel_" + uniqueSuffix();
         trackAccount(username, TEST_PASSWORD);
@@ -21,9 +21,9 @@ class SignupSeleniumTest extends BaseSeleniumTest {
 
         assertTrue(page.waitForGlobalMessage().contains("Đăng ký thành công"), "Phải hiện thông báo đăng ký thành công");
         wait.until(d -> d.getCurrentUrl().contains("login.html"));
-        assertEquals(200, api("POST", "/api/auth/login",
-                java.util.Map.of("username", username, "password", TEST_PASSWORD)).status(),
-                "Tài khoản vừa đăng ký phải đăng nhập được");
+
+        new LoginPage(driver, BASE_URL).loginSuccessfully(username, TEST_PASSWORD);
+        assertTrue(urlContains("index.html"), "Tài khoản vừa đăng ký phải đăng nhập được");
     }
 
     @Test
@@ -66,7 +66,6 @@ class SignupSeleniumTest extends BaseSeleniumTest {
     @DisplayName("W1-AUTH-06: Đăng ký trùng username hiện thông báo đã được sử dụng")
     void duplicateUsernameShowsConflictMessage() {
         String username = createUserFixture("Fixture Duplicate");
-        api("POST", "/api/auth/logout", java.util.Map.of());
 
         SignupPage page = new SignupPage(driver, BASE_URL).open();
         page.fill("Selenium Tester", username, randomVnMobileWithoutZero(), TEST_PASSWORD, TEST_PASSWORD).submit();

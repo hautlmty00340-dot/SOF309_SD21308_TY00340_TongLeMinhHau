@@ -1,36 +1,37 @@
 package com.aubadminton.ui;
 
+import java.util.HashSet;
 import java.util.List;
 
 import com.aubadminton.ui.pages.CourtDetailPage;
 import com.aubadminton.ui.pages.CourtsPage;
 import com.aubadminton.ui.pages.Ui;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("W1-COURT — Danh sách và chi tiết sân")
 class CourtsSeleniumTest extends BaseSeleniumTest {
 
     @Test
-    @DisplayName("W1-COURT-01: Trang Danh Sách Sân hiển thị đúng số sân, tên và giá như API")
-    void courtListMatchesApi() {
-        JsonNode apiCourts = api("GET", "/api/courts", null).json().path("data");
+    @DisplayName("W1-COURT-01: Mỗi sân hiện tên, loại, giá theo giờ và nút Đặt Sân Ngay")
+    void courtListShowsNamePriceAndButton() {
         CourtsPage page = new CourtsPage(driver, BASE_URL).open();
 
         List<WebElement> cards = page.cards();
-        assertEquals(apiCourts.size(), cards.size(), "Số thẻ sân phải bằng số sân trả về từ /api/courts");
+        assertFalse(cards.isEmpty(), "Phải có ít nhất một sân");
 
         List<String> names = page.courtNames();
-        for (JsonNode court : apiCourts) {
-            assertTrue(names.contains(court.path("name").asText()), "Thiếu sân " + court.path("name").asText());
-        }
+        assertEquals(names.size(), new HashSet<>(names).size(), "Không được có sân trùng tên: " + names);
         for (WebElement card : cards) {
-            assertTrue(page.priceOf(card).contains("/ giờ"), "Mỗi sân phải hiển thị giá theo giờ");
+            assertFalse(card.findElement(By.className("court-title")).getText().isBlank(), "Sân phải có tên");
+            assertTrue(card.findElement(By.className("badge-au")).isDisplayed(), "Sân phải hiện loại VIP/Standard");
+            assertTrue(page.priceOf(card).matches("[\\d.]+đ\\s*/ giờ"), "Giá sai dạng: " + page.priceOf(card));
             assertTrue(page.bookButtonOf(card).isDisplayed(), "Mỗi sân phải có nút Đặt Sân Ngay");
         }
     }
@@ -39,16 +40,14 @@ class CourtsSeleniumTest extends BaseSeleniumTest {
     @DisplayName("W1-COURT-02: Bấm Đặt Sân Ngay mở đúng trang chi tiết của sân đó")
     void clickingCourtOpensMatchingDetailPage() {
         CourtsPage page = new CourtsPage(driver, BASE_URL).open();
-        WebElement first = page.cards().get(0);
-        String expectedName = page.courtNames().get(0);
-        String href = page.bookButtonOf(first).getAttribute("href");
+        CourtsPage.CourtInfo court = page.courtAt(0);
 
-        Ui.click(driver, page.bookButtonOf(first));
+        Ui.click(driver, page.bookButtonOf(page.cards().get(0)));
         CourtDetailPage detail = new CourtDetailPage(driver, BASE_URL).waitLoaded();
 
-        assertEquals(href, driver.getCurrentUrl(), "Phải chuyển tới link của nút Đặt Sân Ngay");
-        assertEquals(expectedName, detail.courtName(), "Tên sân ở trang chi tiết phải khớp thẻ đã bấm");
-        assertTrue(detail.pricePerHour().endsWith("đ") && !detail.pricePerHour().equals("0đ"),
-                "Giá sân phải được tải từ API");
+        assertTrue(urlContains("court-detail.html?id=" + court.id()), "Phải mở trang chi tiết của sân đã bấm");
+        assertEquals(court.name(), detail.courtName(), "Tên sân ở trang chi tiết phải khớp thẻ đã bấm");
+        assertEquals(String.valueOf(court.pricePerHour()), detail.pricePerHour().replaceAll("\\D", ""),
+                "Giá/giờ ở trang chi tiết phải khớp thẻ đã bấm");
     }
 }
