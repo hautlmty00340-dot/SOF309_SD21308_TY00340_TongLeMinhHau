@@ -14,6 +14,25 @@ Mục lục:
 4. [Đặt sân (W1-BOOK)](#4-đặt-sân-w1-book)
 5. [Quản trị (W1-ADMIN)](#5-quản-trị-w1-admin)
 
+## Giải thích nhanh (đọc trước nếu chưa quen thuật ngữ)
+
+Phần dưới đây dùng khá nhiều mã HTTP và từ kỹ thuật. Tóm tắt dễ hiểu:
+
+- **Mã HTTP** là con số server trả về để nói "kết quả thế nào", kèm theo dữ liệu (nếu có).
+  - **200 OK** — thành công (xem/đọc/sửa dữ liệu bình thường).
+  - **201 Created** — thành công và **vừa tạo mới** một thứ gì đó (tài khoản mới, booking mới).
+  - **400 Bad Request** — **người dùng nhập sai/thiếu** (ví dụ bỏ trống ô bắt buộc, sai định dạng).
+  - **401 Unauthorized** — **chưa đăng nhập**, hệ thống không biết đây là ai.
+  - **403 Forbidden** — **đã đăng nhập nhưng không đủ quyền** làm việc đó (ví dụ user thường đòi làm việc của admin).
+  - **404 Not Found** — không tìm thấy thứ được yêu cầu (sân không tồn tại, đơn không tồn tại).
+  - **409 Conflict** — dữ liệu bị **trùng/xung đột** (đăng ký trùng username, đặt sân trùng giờ).
+  - Mẹo nhớ: 401 là "tôi không biết anh là ai", 403 là "tôi biết anh là ai nhưng anh không được phép".
+- **Tiền điều kiện** = những gì phải chuẩn bị sẵn trước khi chạy ca test đó (ví dụ: đã đăng nhập, đã có một sân trong DB).
+- **Fixture** = dữ liệu mẫu tạo tạm riêng cho một ca test (ví dụ một booking giả), xong việc thì xóa đi, không ảnh hưởng dữ liệu demo thật.
+- **Session / cookie** = "phiên đăng nhập" — sau khi đăng nhập, trình duyệt giữ một mã để các lần gọi API sau biết bạn là ai mà không cần đăng nhập lại.
+- **`auto_approve`** = cấu hình bật/tắt việc booking mới được admin duyệt tự động hay phải chờ duyệt thủ công.
+- **Trạng thái "Đạt" / "Chưa chạy"** ở cột cuối mỗi bảng: "Đạt" nghĩa là đã chạy thật và đúng kỳ vọng; "Chưa chạy" nghĩa là mới chỉ viết ra, chưa ai thực thi để xác nhận — **không được coi "Chưa chạy" là đã pass**.
+
 ## Quy tắc và dữ liệu dùng chung
 
 Áp dụng cho tất cả 5 nhóm bên dưới:
