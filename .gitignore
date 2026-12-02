@@ -21,6 +21,10 @@ bin/
 *.jar
 *.war
 
+# Anh chup loi khi chay Selenium/TestNG (chi giu cau truc thu muc)
+screenshots/*.png
+!screenshots/.gitkeep
+
 # Private / Lecturer materials (Không đưa lên Git của SV)
 *.pdf
 *.docx

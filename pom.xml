@@ -19,6 +19,7 @@
     <properties>
         <java.version>17</java.version>
         <selenium.version>4.20.0</selenium.version>
+        <testng.version>7.10.2</testng.version>
     </properties>
 
     <dependencies>
@@ -51,6 +52,12 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>org.testng</groupId>
+            <artifactId>testng</artifactId>
+            <version>${testng.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
@@ -63,6 +70,40 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <plugin>
+                <!-- Mac dinh "mvn test" chi chay JUnit5 ControllerTest (khong can Chrome/SQL Server).
+                     Selenium/TestNG UI test chi chay khi bat profile "ui-smoke". -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>**/ui/tests/**</exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <!-- Chay bang: mvn test -Pui-smoke -Dgroups=smoke
+                 Can Chrome (hoac Chromium) cai san va ung dung AU Badminton + SQL Server dang chay o localhost:8080. -->
+            <id>ui-smoke</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <excludes combine.self="override">
+                            </excludes>
+                            <suiteXmlFiles>
+                                <suiteXmlFile>testng.xml</suiteXmlFile>
+                            </suiteXmlFiles>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

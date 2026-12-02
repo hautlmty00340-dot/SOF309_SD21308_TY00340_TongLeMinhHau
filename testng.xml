@@ -1,0 +1,32 @@
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="AuBadmintonUiSuite" verbose="1">
+    <!-- Chup anh man hinh vao screenshots/ moi khi mot test fail (xem com.aubadminton.ui.TestListener) -->
+    <listeners>
+        <listener class-name="com.aubadminton.ui.TestListener"/>
+    </listeners>
+
+    <!-- Chay: mvn test -Pui-smoke -Dgroups=smoke (can Chrome + app AU Badminton + SQL Server dang chay) -->
+    <test name="SmokeTests">
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.aubadminton.ui.tests.LoginTest"/>
+            <class name="com.aubadminton.ui.tests.CrudTest"/>
+        </classes>
+    </test>
+
+    <!-- Chay day du ca ca smoke va regression: mvn test -Pui-smoke -->
+    <test name="RegressionTests">
+        <groups>
+            <run>
+                <include name="regression"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.aubadminton.ui.tests.CrudTest"/>
+        </classes>
+    </test>
+</suite>

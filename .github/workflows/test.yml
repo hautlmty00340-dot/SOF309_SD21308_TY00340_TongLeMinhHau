@@ -8,6 +8,8 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Job goc Tuan 2: chi chay 45 Unit Test JUnit5 cho Controller (mock JdbcTemplate,
+  # khong can SQL Server/Chrome). Giu nguyen de pipeline nay luon nhanh va on dinh.
   test:
     runs-on: ubuntu-latest
 
@@ -31,4 +33,77 @@ jobs:
       with:
         name: test-reports
         path: target/surefire-reports/
+
+  # Job moi Tuan 5: dung mot SQL Server thuc trong service container, nap migration,
+  # khoi chay AU Badminton, roi chay bo smoke test Selenium/TestNG o Chrome headless.
+  ui-smoke:
+    runs-on: ubuntu-latest
+    needs: test
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: "CiTest#12345"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'CiTest#12345' -C -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 10s
+          --health-retries 10
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: maven
+
+    - name: Cai sqlcmd (mssql-tools18)
+      run: |
+        curl -sSL https://packages.microsoft.com/keys/microsoft.asc | sudo tee /etc/apt/trusted.gpg.d/microsoft.asc > /dev/null
+        curl -sSL "https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/prod.list" | sudo tee /etc/apt/sources.list.d/mssql-release.list > /dev/null
+        sudo apt-get update
+        sudo ACCEPT_EULA=Y apt-get install -y mssql-tools18 unixodbc-dev
+        echo "/opt/mssql-tools18/bin" >> "$GITHUB_PATH"
+
+    - name: Khoi tao AuDB (chay migration script)
+      run: sqlcmd -S localhost -U sa -P "CiTest#12345" -C -i docs/database/migration_booking_detail.sql
+
+    - name: Khoi chay AU Badminton o background va cho san sang
+      env:
+        DB_URL: "jdbc:sqlserver://localhost;databaseName=AuDB;encrypt=false;trustServerCertificate=true"
+        DB_USER: sa
+        DB_PASSWORD: "CiTest#12345"
+      run: |
+        nohup mvn -B -ntp spring-boot:run > app.log 2>&1 &
+        for i in $(seq 1 30); do
+          if curl -sf http://127.0.0.1:8080/api/health > /dev/null; then
+            echo "App da san sang sau ${i}0s"
+            exit 0
+          fi
+          sleep 10
+        done
+        echo "App khong khoi dong duoc, in log:"
+        cat app.log
+        exit 1
+
+    - name: Chay Selenium/TestNG smoke suite (headless Chrome)
+      env:
+        CI: "true"
+      run: mvn test -Pui-smoke -Dgroups=smoke
+
+    - name: Upload bao cao test va anh chup loi
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-execution-results
+        path: |
+          target/surefire-reports/
+          screenshots/
 

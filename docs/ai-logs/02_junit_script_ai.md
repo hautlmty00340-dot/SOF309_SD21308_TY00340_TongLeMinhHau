@@ -55,3 +55,20 @@ Chạy ngày 19/11/2026 trên máy local (JDK 17, Maven 3.10.0), không cần SQ
 ## Ghi chú
 Không mock nghiệp vụ giả định ngoài những gì đọc được trong code thật; mọi quy tắc biên (độ dài username,
 khoảng giá sân, khoảng thời lượng đặt sân...) được lấy trực tiếp từ điều kiện `if` trong Controller.
+
+## Bổ sung: Test bug cấu hình giờ mở cửa (W2-BOOK-SETTINGS-01)
+
+### Test case
+- **Đối tượng:** `BookingsController.createBooking`.
+- **Tiền điều kiện:** User đã đăng nhập; dữ liệu booking hợp lệ; `SettingsController.values()` trả `open_time=not-a-time`, `close_time=23:00`.
+- **Các bước:** Gọi tạo booking sân `1`, ngày tương lai, giờ `10:00–11:00`, thanh toán `CASH`.
+- **Kỳ vọng:** HTTP 500; body JSON có `success=false` và thông báo lỗi có kiểm soát. Đây là lỗi cấu hình phía server.
+- **Unit test:** `BookingsControllerTest.testCreateBookingReturnsControlledErrorWhenOpeningHoursAreMisconfigured`.
+
+### Bug và kết quả
+Test đỏ với **Errors: 1**: `DateTimeParseException` phát sinh tại `BookingsController.java:130` do `LocalTime.parse("not-a-time")` thoát khỏi controller. Theo yêu cầu, chỉ viết test; chưa sửa code ứng dụng. Test đang giữ kỳ vọng HTTP 500 với JSON lỗi để chỉ ra hành vi cần sửa.
+
+Lệnh chạy: `mvn -o "-Dtest=BookingsControllerTest#testCreateBookingReturnsControlledErrorWhenOpeningHoursAreMisconfigured" test`. Khi chạy với code ứng dụng chưa sửa, test thất bại tại bước parse giờ như mô tả trên. `-o` chạy Maven offline.
+
+### Prompt sử dụng
+> Viết unit test JUnit tái hiện lỗi cấu hình giờ mở cửa sai định dạng trong `BookingsController.createBooking`. Test mong đợi HTTP 500 cùng JSON `success=false`. Chạy test để xác nhận lỗi, sửa lỗi tối thiểu, rồi chạy lại unit test controller.

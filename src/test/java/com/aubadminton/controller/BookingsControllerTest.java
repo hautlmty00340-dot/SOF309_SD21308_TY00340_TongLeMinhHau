@@ -14,7 +14,6 @@ import org.springframework.mock.web.MockHttpSession;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -140,15 +139,17 @@ class BookingsControllerTest {
     }
 
     @Test
-    @DisplayName("Exception testing: giờ mở cửa cấu hình sai định dạng làm lộ lỗi chưa được bắt (bug thật)")
-    void testCreateBookingThrowsWhenOpeningHoursAreMisconfigured() {
-        // Phát hiện AI: đoạn parse open_time/close_time trong BookingsController nằm NGOÀI khối try-catch,
-        // nên nếu app_settings bị cấu hình sai định dạng giờ, request sẽ văng lỗi 500 không kiểm soát
-        // thay vì trả JSON lỗi như các nhánh khác. Ghi nhận trong docs/ai-logs/02_junit_script_ai.md.
+    @DisplayName("Cấu hình giờ mở cửa sai định dạng -> 500 JSON có kiểm soát")
+    void testCreateBookingReturnsControlledErrorWhenOpeningHoursAreMisconfigured() {
         when(settings.values()).thenReturn(Map.of(
                 "open_time", "not-a-time", "close_time", "23:00", "auto_approve", "false"));
-        assertThrows(DateTimeParseException.class, () -> controller.createBooking(
-                bookingBody("1", FUTURE_DATE, "10:00", "11:00"), userRequest()));
+
+        ResponseEntity<Map<String, Object>> response = controller.createBooking(
+                bookingBody("1", FUTURE_DATE, "10:00", "11:00"), userRequest());
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals(Boolean.FALSE, response.getBody().get("success"));
+        assertNotNull(response.getBody().get("message"));
     }
 
     @Test
