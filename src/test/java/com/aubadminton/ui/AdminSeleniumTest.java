@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebElement;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -107,7 +108,8 @@ class AdminSeleniumTest extends BaseSeleniumTest {
                 "Bỏ qua: hệ thống đang bật tự động duyệt nên lịch mới không ở trạng thái Chờ Duyệt");
 
         bookings.clickApprove(code);
-        wait.until(d -> "Xác Nhận".equals(bookings.statusOf(code)));
+        // Bảng được vẽ lại sau khi duyệt nên hàng cũ có thể bị "stale" — bỏ qua và thử lại.
+        wait.ignoring(StaleElementReferenceException.class).until(d -> "Xác Nhận".equals(bookings.statusOf(code)));
         assertFalse(bookings.hasButton(code, "btn-confirm"), "Lịch đã duyệt không còn nút Duyệt");
 
         loginAs(customer);

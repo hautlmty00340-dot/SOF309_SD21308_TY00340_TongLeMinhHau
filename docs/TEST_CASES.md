@@ -58,11 +58,11 @@ Mục lục:
 |---|---|---|---|---|---|
 | W1-AUTH-01 | Đăng ký hợp lệ | Tên đăng nhập và SĐT chưa dùng | Trang Đăng ký: nhập họ tên, tên đăng nhập mới, SĐT hợp lệ, mật khẩu `TestPass123` hai lần, bấm Đăng Ký | Hiện "Đăng ký thành công", tự chuyển sang trang Đăng nhập; đăng nhập bằng tài khoản mới được | Đạt |
 | W1-AUTH-02 | Bỏ trống form | Đang ở trang Đăng ký / Đăng nhập | Không nhập gì, bấm Đăng Ký (hoặc Đăng Nhập) | Báo lỗi đỏ dưới từng ô bắt buộc; vẫn ở trang cũ | Đạt |
-| W1-AUTH-03 | Họ tên không hợp lệ | Tên đăng nhập/SĐT mới | Đăng ký với họ tên 1 ký tự, hoặc có dấu `<`/`>` | Hiện thông báo "Thông tin không hợp lệ"; không tạo tài khoản | Chưa chạy |
+| W1-AUTH-03 | Họ tên không hợp lệ | Tên đăng nhập/SĐT mới | Đăng ký với họ tên 1 ký tự, hoặc có dấu `<`/`>` | Hiện thông báo "Thông tin không hợp lệ"; không tạo tài khoản | Đạt |
 | W1-AUTH-04 | Mật khẩu không hợp lệ | Đang ở trang Đăng ký | Nhập mật khẩu 7 ký tự và ô xác nhận khác mật khẩu | Báo "Mật khẩu cần ít nhất 8 ký tự" và "Mật khẩu không khớp"; không gửi đăng ký | Đạt |
 | W1-AUTH-05 | SĐT sai định dạng | Đang ở trang Đăng ký | Nhập SĐT `12345` | Báo "SĐT Việt Nam không hợp lệ"; không gửi đăng ký | Đạt |
 | W1-AUTH-06 | Trùng tên đăng nhập | Đã có tài khoản tên `U` | Đăng ký lại với tên `U`, SĐT mới | Hiện "Tên đăng nhập hoặc số điện thoại đã được sử dụng"; vẫn ở trang Đăng ký | Đạt |
-| W1-AUTH-07 | Trùng số điện thoại | Đã có tài khoản SĐT `P` | Đăng ký tên mới với SĐT `P` | Hiện thông báo đã được sử dụng; không tạo tài khoản | Chưa chạy |
+| W1-AUTH-07 | Trùng số điện thoại | Đã có tài khoản SĐT `P` | Đăng ký tên mới với SĐT `P` | Hiện thông báo đã được sử dụng; không tạo tài khoản | Đạt |
 | W1-AUTH-08 | Đăng nhập đúng | Có tài khoản khách hàng | Trang Đăng nhập: nhập đúng tên và mật khẩu, bấm Đăng Nhập | Chuyển về trang chủ; avatar hiện chữ cái đầu của họ tên; menu tài khoản hiện tên đăng nhập | Đạt |
 | W1-AUTH-09 | Đăng nhập sai | Có một tài khoản | Lần 1: đúng tên, sai mật khẩu. Lần 2: tên không tồn tại | Mỗi lần hiện "Sai tài khoản hoặc mật khẩu"; vẫn ở trang Đăng nhập, chưa đăng nhập | Đạt |
 | W1-AUTH-10 | Đăng xuất | Đã đăng nhập | Bấm avatar → Đăng xuất | Về trang chủ ở trạng thái khách; mở Lịch Đặt Sân bị yêu cầu đăng nhập | Đạt |
@@ -76,15 +76,15 @@ Mục lục:
 | ID | Tính năng | Tiền điều kiện | Thao tác | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|---|
 | W1-BOOK-01 | Đặt sân hợp lệ | Đã đăng nhập khách hàng | Mở chi tiết sân, chọn ngày tương lai, khung 19:00 (19:00–20:30), chọn Ví MoMo, bấm Xác Nhận Đặt Sân | Ô Người đặt/SĐT tự điền; tổng tiền = giá/giờ × 1,5; hiện "Đặt Sân Thành Công!" với mã `#BK-…`; lịch xuất hiện trong Lịch Đặt Sân | Đạt |
-| W1-BOOK-02 | Thiếu giờ chơi | Đã đăng nhập khách hàng | Không chọn giờ, bấm Xác Nhận Đặt Sân | Trình duyệt chặn gửi và nhắc điền ô Giờ Bắt Đầu (ô bắt buộc); không tạo lịch | Chưa chạy |
-| W1-BOOK-03 | Thời lượng không hợp lệ | Đã đăng nhập khách hàng | Thử riêng: giờ kết thúc trước giờ bắt đầu; thời lượng 29 phút | Kết thúc trước bắt đầu: cảnh báo "Giờ kết thúc phải lớn hơn giờ bắt đầu!" và "Ngày hoặc khung giờ không hợp lệ"; 29 phút: cảnh báo thời lượng từ 30 phút; không tạo lịch | Chưa chạy |
-| W1-BOOK-04 | Thời lượng biên hợp lệ | Đã đăng nhập khách hàng | Đặt riêng 30 phút và 12 giờ (08:00–20:00) | Cả hai đặt thành công, tổng tiền đúng | Chưa chạy |
-| W1-BOOK-05 | Đặt ngày đã qua | Đã đăng nhập khách hàng | Chọn ngày hôm qua, bấm đặt | Cảnh báo phải chọn khung giờ trong tương lai; không tạo lịch | Chưa chạy |
-| W1-BOOK-06 | Ngoài giờ mở cửa | Đã đăng nhập khách hàng | Chọn 05:00–06:00 hoặc 22:30–23:30 | Cảnh báo "Sân hoạt động từ 06:00 đến 23:00"; không tạo lịch | Chưa chạy |
-| W1-BOOK-07 | Sân không tồn tại | Đã đăng nhập khách hàng | Mở `court-detail.html?id=999999`, chọn giờ hợp lệ, bấm đặt | Cảnh báo "Sân không tồn tại"; không tạo lịch | Chưa chạy |
+| W1-BOOK-02 | Thiếu giờ chơi | Đã đăng nhập khách hàng | Không chọn giờ, bấm Xác Nhận Đặt Sân | Trình duyệt chặn gửi và nhắc điền ô Giờ Bắt Đầu (ô bắt buộc); không tạo lịch | Đạt |
+| W1-BOOK-03 | Thời lượng không hợp lệ | Đã đăng nhập khách hàng | Thử riêng: giờ kết thúc trước giờ bắt đầu; thời lượng 29 phút | Kết thúc trước bắt đầu: cảnh báo "Giờ kết thúc phải lớn hơn giờ bắt đầu!" và "Ngày hoặc khung giờ không hợp lệ"; 29 phút: cảnh báo thời lượng từ 30 phút; không tạo lịch | Đạt |
+| W1-BOOK-04 | Thời lượng biên hợp lệ | Đã đăng nhập khách hàng | Đặt riêng 30 phút và 12 giờ (08:00–20:00) | Cả hai đặt thành công, tổng tiền đúng | Đạt |
+| W1-BOOK-05 | Đặt ngày đã qua | Đã đăng nhập khách hàng | Chọn ngày hôm qua, bấm đặt | Cảnh báo phải chọn khung giờ trong tương lai; không tạo lịch | Đạt |
+| W1-BOOK-06 | Ngoài giờ mở cửa | Đã đăng nhập khách hàng | Chọn 05:00–06:00 hoặc 22:30–23:30 | Cảnh báo "Sân hoạt động từ 06:00 đến 23:00"; không tạo lịch | Đạt |
+| W1-BOOK-07 | Sân không tồn tại | Đã đăng nhập khách hàng | Mở `court-detail.html?id=999999`, chọn giờ hợp lệ, bấm đặt | Cảnh báo "Sân không tồn tại"; không tạo lịch | Đạt |
 | W1-BOOK-08 | Trùng lịch | Đã đặt sân X khung 17:30 ngày D | Đặt lại sân X, ngày D, khung 17:30 | Cảnh báo "Sân đã có lịch trong khung giờ này"; Lịch Đặt Sân chỉ có 1 lịch | Đạt |
-| W1-BOOK-09 | Nối tiếp và lịch đã hủy | Đã có lịch 17:30–19:00; một lịch khác đã hủy | Đặt 19:00–20:30 cùng sân/ngày; đặt lại đúng khung của lịch đã hủy | Cả hai đặt thành công | Chưa chạy |
-| W1-BOOK-10 | Admin không đặt sân | Đăng nhập bằng tài khoản admin | Mở trang chi tiết sân | Cảnh báo phải dùng tài khoản khách hàng và chuyển về trang quản trị | Chưa chạy |
+| W1-BOOK-09 | Nối tiếp và lịch đã hủy | Đã có lịch 17:30–19:00; một lịch khác đã hủy | Đặt 19:00–20:30 cùng sân/ngày; đặt lại đúng khung của lịch đã hủy | Cả hai đặt thành công | Đạt |
+| W1-BOOK-10 | Admin không đặt sân | Đăng nhập bằng tài khoản admin | Mở trang chi tiết sân | Cảnh báo phải dùng tài khoản khách hàng và chuyển về trang quản trị | Đạt |
 | W1-BOOK-11 | Khách chưa đăng nhập đặt sân | Chưa đăng nhập | Mở chi tiết sân, chọn giờ, bấm Xác Nhận Đặt Sân | Cảnh báo yêu cầu đăng nhập; chuyển tới trang Đăng nhập | Đạt |
 | W1-BOOK-12 | Chỉ thấy lịch của mình | User A đã có lịch; user B mới | Đăng nhập B, mở Lịch Đặt Sân | B có 0 lịch, không thấy lịch của A | Đạt |
 | W1-BOOK-14 | Khách mở Lịch Đặt Sân | Chưa đăng nhập | Mở trang Lịch Đặt Sân | Cảnh báo "Vui lòng đăng nhập để xem lịch sử đặt sân!"; chuyển tới trang Đăng nhập | Đạt |
@@ -98,13 +98,13 @@ Mục lục:
 | ID | Tính năng | Tiền điều kiện | Thao tác | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|---|
 | W1-ADMIN-01 | Chặn khách và user khỏi trang quản trị | Lần 1 chưa đăng nhập; lần 2 đăng nhập khách hàng | Mở `admin/dashboard.html`, `admin/courts.html`, `admin/bookings.html`, `admin/settings.html` | Đều bị chuyển tới trang Đăng nhập; không thấy nội dung quản trị | Đạt |
-| W1-ADMIN-02 | Admin quản lý sân | Đăng nhập admin | Trang Quản lý sân: thêm sân test, sửa giá, đổi đèn IoT, xóa sân test | Mỗi thao tác hiện thông báo thành công; danh sách sân cập nhật đúng | Chưa chạy |
-| W1-ADMIN-03 | Admin xác nhận lịch | Đăng nhập admin; có lịch đang chờ duyệt | Trang Quản lý đặt sân: bấm xác nhận lịch | Lịch chuyển sang "Đã xác nhận"; khách thấy "XÁC NHẬN" trong Lịch Đặt Sân | Chưa chạy |
+| W1-ADMIN-02 | Admin quản lý sân | Đăng nhập admin | Trang Quản lý sân: thêm sân test, sửa giá, đổi đèn IoT, xóa sân test | Mỗi thao tác hiện thông báo thành công; danh sách sân cập nhật đúng | Đạt |
+| W1-ADMIN-03 | Admin xác nhận lịch | Đăng nhập admin; có lịch đang chờ duyệt | Trang Quản lý đặt sân: bấm xác nhận lịch | Lịch chuyển sang "Đã xác nhận"; khách thấy "XÁC NHẬN" trong Lịch Đặt Sân | Đạt |
 | W1-ADMIN-04 | Khách không tự xác nhận | Khách có lịch chờ duyệt | Mở Lịch Đặt Sân | Lịch chỉ có nút Hủy, không có nút xác nhận | Đạt |
 | W1-ADMIN-06 | Khách tự hủy lịch | Khách có lịch trong tương lai | Lịch Đặt Sân: bấm nút hủy, đồng ý | Hiện "Đã hủy lịch thành công"; lịch chuyển "ĐÃ HỦY"; ô Đã Hủy tăng 1 | Đạt |
-| W1-ADMIN-07 | Lịch đã hủy không xác nhận lại được | Đăng nhập admin; có lịch đã hủy | Trang Quản lý đặt sân: xem lịch đã hủy | Trạng thái "Đã Hủy"; không có nút Duyệt hay Hủy cho lịch đó | Chưa chạy |
+| W1-ADMIN-07 | Lịch đã hủy không xác nhận lại được | Đăng nhập admin; có lịch đã hủy | Trang Quản lý đặt sân: xem lịch đã hủy | Trạng thái "Đã Hủy"; không có nút Duyệt hay Hủy cho lịch đó | Đạt |
 
-Các ca cần admin (W1-BOOK-10, W1-ADMIN-02, 03, 07) có test Selenium trong `AdminSeleniumTest`, nhưng chỉ chạy khi truyền
+Các ca cần admin (W1-BOOK-10, W1-ADMIN-02, 03, 07) nằm trong `AdminSeleniumTest` và chỉ chạy khi truyền
 mật khẩu admin: `mvn test "-Dtest=AdminSeleniumTest" "-Dau.adminPassword=<mật khẩu admin>"`. Mật khẩu không được ghi trong code.
 
 ---
@@ -160,3 +160,4 @@ Cách chạy: bật web, rồi chạy `mvn test` (thêm `"-Dselenium.headless=fa
 |---|---|---|---|---|
 | 02/12/2026 | Claude (Selenium tự động) | Chrome ẩn và có giao diện, Selenium 4.20, web local `127.0.0.1:8080` | Đạt: 26/26 test | `mvn test`; ảnh ở `target/selenium-screenshots/`; tài khoản `sel_...` đã hủy lịch và xóa sau khi chạy |
 | 03/12/2026 | Claude (Selenium tự động) | Chrome ẩn và có giao diện, web local `127.0.0.1:8080` | Đạt: 26/26 test ở cả hai chế độ | Chạy lại sau khi viết lại test case theo giao diện (bỏ kiểm tra API); thêm W1-ENV-03 và W1-ADMIN-04 |
+| 03/12/2026 | Claude (Selenium tự động) | Chrome ẩn, web local `127.0.0.1:8080`, tài khoản admin truyền qua `-Dau.adminPassword` | Đạt: 43/43 test (chạy theo từng nhóm: Signup + BookingValidation 18/18, Admin 4/4, các nhóm còn lại 21/21) | Thêm test cho các ca trước đây Chưa chạy. W1-BOOK-02: trình duyệt chặn vì ô giờ là ô bắt buộc (cập nhật kết quả mong đợi). Lần chạy gộp tất cả bị ngắt giữa chừng do web dừng (ERR_CONNECTION_REFUSED), không phải lỗi test |

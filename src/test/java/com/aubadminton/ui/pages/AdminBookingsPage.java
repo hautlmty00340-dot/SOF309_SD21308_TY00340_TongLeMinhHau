@@ -37,7 +37,9 @@ public class AdminBookingsPage {
 
     /** Chữ trạng thái trong hàng: "Chờ Duyệt", "Xác Nhận" hoặc "Đã Hủy". */
     public String statusOf(String bookingCode) {
-        return rowOf(bookingCode).findElement(By.cssSelector(".badge-status")).getText().trim();
+        // Dùng textContent và gộp khoảng trắng: cột hẹp làm chữ xuống dòng ("Chờ\nDuyệt").
+        return rowOf(bookingCode).findElement(By.cssSelector(".badge-status")).getAttribute("textContent")
+                .replaceAll("\\s+", " ").trim();
     }
 
     public boolean hasButton(String bookingCode, String cssClass) {
