@@ -29,14 +29,15 @@ Yêu cầu: JDK 17, Maven 3.8+, Microsoft SQL Server đang chạy.
 
 Cấu hình mặc định đọc `DB_URL`, `DB_USER`, `DB_PASSWORD`; xem [`application.properties`](src/main/resources/application.properties). Nếu kết nối thất bại, kiểm tra SQL Server đang chạy, database `AuDB` đã được tạo và thông tin đăng nhập đúng.
 
-## API chính
+## Các trang chính
 
-- `GET /api/courts`, `GET /api/courts/{id}`: danh sách và chi tiết sân.
-- `POST /api/bookings`, `GET /api/bookings`, `GET /api/bookings/{id}`: đặt sân và xem lịch.
-- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`: tài khoản và phiên đăng nhập.
-- `GET /api/health`, `GET /api/version`: kiểm tra backend.
+- `index.html`: trang chủ.
+- `courts.html`, `court-detail.html`: danh sách sân, chi tiết sân và đặt sân.
+- `signup.html`, `login.html`, `account.html`: đăng ký, đăng nhập, quản lý tài khoản.
+- `booking-history.html`: lịch đặt sân của khách hàng (xem, hủy lịch).
+- `admin/*.html`: khu vực quản trị (sân, lịch đặt, khách hàng, báo cáo, cài đặt) — chỉ tài khoản admin vào được.
 
-Các trang quản trị và API có phân quyền theo session. Mô tả nghiệp vụ ở [`docs/SPECIFICATIONS.md`](docs/SPECIFICATIONS.md); kế hoạch và ca kiểm thử ở [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md), [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
+Mô tả nghiệp vụ ở [`docs/SPECIFICATIONS.md`](docs/SPECIFICATIONS.md); kế hoạch và ca kiểm thử ở [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md), [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
 
 ## Kiểm thử tự động bằng Selenium
 
