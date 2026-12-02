@@ -1,48 +1,43 @@
 package com.aubadminton.ui;
 
-import java.time.Duration;
-
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.JavascriptExecutor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class HomePageSeleniumTest {
-    private WebDriver driver;
+@DisplayName("W1-ENV — Trang chủ")
+class HomePageSeleniumTest extends BaseSeleniumTest {
 
-    @BeforeEach
-    void startBrowser() {
-        ChromeOptions options = new ChromeOptions();
-        options.addArguments("--window-size=1365,900");
-        if (Boolean.parseBoolean(System.getProperty("selenium.headless", "true"))) {
-            options.addArguments("--headless=new");
-        }
-        driver = new ChromeDriver(options);
-    }
+    @Test
+    @DisplayName("W1-ENV-02: Trang chủ hiển thị tiêu đề và tải đủ CSS/JS")
+    void homePageOpensAndShowsMainHeading() {
+        open("/");
+        wait.until(browser -> browser.getTitle().contains("AU Badminton"));
 
-    @AfterEach
-    void closeBrowser() {
-        if (driver != null) {
-            driver.quit();
-        }
+        // Tiêu đề có hiệu ứng fade-in (ban đầu opacity 0, Selenium coi là chưa hiển thị) nên phải chờ.
+        wait.until(d -> d.findElement(By.tagName("h1")).getText().contains("Đặt Sân Cầu Lông"));
+        assertTrue(driver.findElement(By.tagName("h1")).isDisplayed(), "Trang chủ phải hiển thị tiêu đề Đặt Sân Cầu Lông");
+
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        Object failedCss = js.executeScript(
+                "return [...document.styleSheets].filter(s => { try { return s.cssRules.length === 0; } "
+                        + "catch (e) { return false; } }).map(s => s.href);");
+        assertEquals(0, ((java.util.List<?>) failedCss).size(), "Có file CSS không tải được: " + failedCss);
+        assertEquals(Boolean.TRUE, js.executeScript("return typeof bootstrap !== 'undefined';"),
+                "bootstrap.bundle.min.js phải được tải");
+        wait.until(d -> Boolean.TRUE.equals(((JavascriptExecutor) d).executeScript("return !!window.AU;")));
     }
 
     @Test
-    void homePageOpensAndShowsMainHeading() {
-        String baseUrl = System.getProperty("au.baseUrl", "http://127.0.0.1:8080");
-        driver.get(baseUrl);
+    @DisplayName("W1-ENV-02: Số sân hoạt động được tải từ API và nút Xem Danh Sách Sân dẫn tới courts.html")
+    void homePageLoadsCourtCountAndLinksToCourts() {
+        open("/index.html");
+        wait.until(d -> d.findElement(By.id("activeCourtCount")).getText().matches("\\d+"));
 
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(browser -> browser.getTitle().contains("AU Badminton"));
-
-        String heading = driver.findElement(By.tagName("h1")).getText();
-        assertTrue(heading.contains("Đặt Sân Cầu Lông"),
-                "Trang chủ phải hiển thị tiêu đề Đặt Sân Cầu Lông");
+        driver.findElement(By.linkText("Xem Danh Sách Sân")).click();
+        wait.until(d -> d.getCurrentUrl().contains("courts.html"));
     }
 }

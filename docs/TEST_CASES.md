@@ -13,6 +13,7 @@ Mục lục:
 3. [Xác thực tài khoản (W1-AUTH)](#3-xác-thực-tài-khoản-w1-auth)
 4. [Đặt sân (W1-BOOK)](#4-đặt-sân-w1-book)
 5. [Quản trị (W1-ADMIN)](#5-quản-trị-w1-admin)
+6. [Kiểm thử tự động giao diện bằng Selenium](#6-kiểm-thử-tự-động-giao-diện-bằng-selenium)
 
 ## Giải thích nhanh (đọc trước nếu chưa quen thuật ngữ)
 
@@ -204,3 +205,45 @@ và các ràng buộc chuyển trạng thái không hợp lệ (đơn đã `CANC
 | W1-ADMIN-04 | 24/11/2026 | Codex | Đạt: chủ booking tự PATCH sang `CONFIRMED` nhận HTTP 403 | Booking vẫn chưa được xác nhận; fixture đã hủy và xóa |
 | W1-ADMIN-05 | 24/11/2026 | Codex | Đạt: user A PATCH booking B sang `CANCELLED` nhận HTTP 403 | Đọc booking B không được phép (HTTP 403); booking của B không đổi do request bị từ chối |
 | W1-ADMIN-06 | 24/11/2026 | Codex | Đạt: chủ booking PATCH lịch của mình sang `CANCELLED` nhận HTTP 200 | Trạng thái kiểm tra là `CANCELLED`; dữ liệu fixture đã được dọn |
+
+---
+
+## 6. Kiểm thử tự động giao diện bằng Selenium
+
+**Công dụng:** chạy lại các test case ở trên **qua giao diện web thật** (Chrome điều khiển bằng Selenium WebDriver)
+thay vì gọi API bằng tay. Code nằm ở `src/test/java/com/aubadminton/ui/`:
+- `pages/`: Page Object cho từng trang (`LoginPage`, `SignupPage`, `CourtsPage`, `CourtDetailPage`, `BookingHistoryPage`).
+- `BaseSeleniumTest`: mở/đóng Chrome, bỏ qua test nếu ứng dụng chưa chạy, tạo và dọn tài khoản test `sel_...`.
+- `ScreenshotExtension`: chụp màn hình cuối mỗi test vào `target/selenium-screenshots/` làm bằng chứng.
+
+Cách chạy: khởi động ứng dụng, rồi chạy `mvn test` (thêm `"-Dselenium.headless=false"` để xem trình duyệt). Xem README.
+
+| Test ID | Lớp test → phương thức | Kiểm tra trên giao diện |
+|---|---|---|
+| W1-ENV-02 | `HomePageSeleniumTest` → `homePageOpensAndShowsMainHeading`, `homePageLoadsCourtCountAndLinksToCourts` | Tiêu đề trang chủ; CSS, Bootstrap và `site-ui.js` được tải; số sân hoạt động lấy từ API; nút "Xem Danh Sách Sân" mở `courts.html` |
+| W1-COURT-01 | `CourtsSeleniumTest` → `courtListMatchesApi` | Số thẻ sân và tên sân khớp `/api/courts`; mỗi sân có giá theo giờ và nút "Đặt Sân Ngay" |
+| W1-COURT-02 | `CourtsSeleniumTest` → `clickingCourtOpensMatchingDetailPage` | Bấm "Đặt Sân Ngay" mở đúng trang chi tiết; tên và giá sân khớp |
+| W1-AUTH-01 | `SignupSeleniumTest` → `validSignupRedirectsToLogin` | Đăng ký hợp lệ hiện "Đăng ký thành công", chuyển tới `login.html`; tài khoản mới đăng nhập được |
+| W1-AUTH-02 | `SignupSeleniumTest` → `emptyFormShowsFieldErrors`; `LoginSeleniumTest` → `emptyLoginShowsFieldErrors` | Bỏ trống form đăng ký/đăng nhập hiện lỗi dưới từng ô và không rời trang |
+| W1-AUTH-04 | `SignupSeleniumTest` → `shortPasswordAndMismatchAreRejected` | Mật khẩu 7 ký tự báo "ít nhất 8 ký tự"; xác nhận mật khẩu không khớp bị báo lỗi |
+| W1-AUTH-05 | `SignupSeleniumTest` → `invalidVietnamesePhoneIsRejected` | SĐT Việt Nam sai định dạng bị báo "không hợp lệ" |
+| W1-AUTH-06 | `SignupSeleniumTest` → `duplicateUsernameShowsConflictMessage` | Đăng ký trùng username hiện "đã được sử dụng" |
+| W1-AUTH-08 | `LoginSeleniumTest` → `validLoginKeepsSession` | Đăng nhập đúng chuyển về `index.html`; `/api/auth/me` trả đúng user; avatar hiện chữ cái đầu tên |
+| W1-AUTH-09 | `LoginSeleniumTest` → `wrongPasswordShowsError`, `unknownUsernameShowsError` | Sai mật khẩu / username không tồn tại hiện "Sai tài khoản hoặc mật khẩu"; không tạo phiên |
+| W1-AUTH-10 | `LoginSeleniumTest` → `logoutFromAccountMenuEndsSession` | Bấm Đăng xuất trong menu tài khoản; sau đó `/api/auth/me` báo chưa đăng nhập |
+| W1-BOOK-01 | `BookingSeleniumTest` → `userBooksCourtAndSeesItInHistory` | User chọn ngày, khung 19:00–20:30, Ví MoMo; tổng tiền = giá × 1,5 giờ; nhận mã `#BK-…`; lịch xuất hiện trong Lịch Sử |
+| W1-BOOK-08 | `BookingSeleniumTest` → `bookingSameSlotTwiceShowsConflict` | Đặt lại đúng khung giờ đã đặt hiện cảnh báo "đã có lịch"; không tạo booking thứ hai |
+| W1-BOOK-11 | `BookingSeleniumTest` → `guestCannotSubmitBooking` | Khách chưa đăng nhập bấm Xác Nhận Đặt Sân bị yêu cầu đăng nhập và chuyển tới `login.html?next=...` |
+| W1-BOOK-12 | `BookingSeleniumTest` → `historyShowsOnlyCurrentUsersBookings` | User B không thấy lịch của user A trong trang Lịch Sử |
+| W1-BOOK-14 | `BookingSeleniumTest` → `guestHistoryRedirectsToLogin` | Khách mở Lịch Đặt Sân bị yêu cầu đăng nhập; `/api/bookings` trả 401 |
+| W1-ADMIN-01 | `AdminAccessSeleniumTest` → `guestIsRedirectedFromAdminPages`, `regularUserIsRedirectedFromAdminPages` | Khách và user thường mở trang `admin/*.html` đều bị chuyển tới đăng nhập |
+| W1-ADMIN-06 | `BookingSeleniumTest` → `userCancelsOwnBookingFromHistory` | User bấm hủy lịch của mình, xác nhận, thấy "Đã hủy lịch thành công" và trạng thái ĐÃ HỦY |
+
+Chưa tự động hóa bằng Selenium (cần tài khoản admin hoặc dữ liệu đặc biệt): W1-ENV-01/03/04, W1-AUTH-03/07,
+W1-BOOK-02 đến 07, W1-BOOK-09/10/13, W1-ADMIN-02/03/04/05/07/08. Các ca này vẫn kiểm tra theo API như các bảng ở trên.
+
+### Ghi nhận khi chạy — Selenium
+
+| Ngày chạy | Người chạy | Môi trường | Kết quả | Bằng chứng / ghi chú |
+|---|---|---|---|---|
+| 02/12/2026 | Claude (Selenium tự động) | Chrome headless, Selenium 4.20, ứng dụng local `127.0.0.1:8080`, DB `AuDB` | Đạt: 26/26 test, 0 lỗi | `mvn test`; báo cáo ở `target/surefire-reports/`, ảnh ở `target/selenium-screenshots/`; tài khoản `sel_...` đã được hủy lịch và xóa sau khi chạy |
