@@ -70,7 +70,17 @@ Test đỏ ban đầu với **Errors: 1**: `DateTimeParseException` phát sinh t
 
 Lệnh chạy: `mvn -o "-Dtest=BookingsControllerTest#testCreateBookingReturnsControlledErrorWhenOpeningHoursAreMisconfigured" test`. Khi chạy với code ứng dụng chưa sửa, test thất bại tại bước parse giờ như mô tả trên. `-o` chạy Maven offline.
 
-**Đã sửa (02/12/2026, trong phiên dựng Tuần 3–5):** bọc hai lệnh `LocalTime.parse(open_time/close_time)` trong một khối `try-catch` riêng ngay sau khi đọc `settings.values()`; khi parse lỗi, controller ghi log bằng `LOG.error(...)` rồi trả `ResponseEntity.internalServerError()` với JSON `success=false` và thông báo "Cấu hình giờ mở cửa không hợp lệ...", đúng hợp đồng mà test đã viết sẵn. Không đổi logic nghiệp vụ nào khác trong `createBooking`. Chạy lại `mvn test`: **45/45 pass, BUILD SUCCESS**, không còn Error nào.
+**Đã sửa (02/12/2026, trong phiên dựng Tuần 3–5):** bọc hai lệnh `LocalTime.parse(open_time/close_time)` trong một khối `try-catch` riêng ngay sau khi đọc `settings.values()`; khi parse lỗi, controller ghi log bằng `LOG.error(...)` rồi trả `ResponseEntity.internalServerError()` với JSON `success=false` và thông báo "Cấu hình giờ mở cửa không hợp lệ...", đúng hợp đồng mà test đã viết sẵn. Không đổi logic nghiệp vụ nào khác trong `createBooking`.
+
+**Xác nhận chạy thật trên máy sinh viên (02/12/2026, 12:10:48, JDK 17, Maven 3.10.0):**
+```
+mvn test
+...
+Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+Total time:  52.649 s
+```
+Dòng `ERROR ... Invalid opening hours configuration` xuất hiện trong log là `LOG.error(...)` cố ý ghi lại bên trong khối catch của `testCreateBookingReturnsControlledErrorWhenOpeningHoursAreMisconfigured`, không phải test thất bại — test case này vẫn nằm trong 13/13 pass của `BookingsControllerTest`.
 
 ### Prompt sử dụng
 > Viết unit test JUnit tái hiện lỗi cấu hình giờ mở cửa sai định dạng trong `BookingsController.createBooking`. Test mong đợi HTTP 500 cùng JSON `success=false`. Chạy test để xác nhận lỗi, sửa lỗi tối thiểu, rồi chạy lại unit test controller.

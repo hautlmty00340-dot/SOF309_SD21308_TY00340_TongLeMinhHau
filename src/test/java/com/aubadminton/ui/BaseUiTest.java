@@ -24,13 +24,17 @@ public abstract class BaseUiTest {
     @BeforeClass(alwaysRun = true)
     public void startDriver() {
         ChromeOptions options = new ChromeOptions();
+        // Cua so Chrome mac dinh qua nho khien dai chip noi ".floating-courts" (position:fixed o day
+        // trang login/signup) de len cac nut submit va gay ElementClickInterceptedException (phat hien
+        // that khi chay mvn test -Pui-smoke tren may that). Luon dat kich thuoc lon o ca hai che do.
+        options.addArguments("--window-size=1366,900");
         if (System.getenv("CI") != null) {
             options.addArguments("--headless=new");
             options.addArguments("--no-sandbox");
             options.addArguments("--disable-dev-shm-usage");
-            options.addArguments("--window-size=1366,900");
         }
         driver = new ChromeDriver(options);
+        driver.manage().window().maximize();
         CURRENT_DRIVER.set(driver);
     }
 

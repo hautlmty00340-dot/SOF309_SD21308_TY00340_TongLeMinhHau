@@ -2,7 +2,21 @@
 
 **Trạng thái ban đầu:** Chưa chạy. Chỉ cập nhật trạng thái sau khi thực thi và lưu bằng chứng.
 
+Tài liệu được chia thành 5 nhóm theo chức năng thay vì một bảng duy nhất, để mỗi bảng đủ hẹp đọc được
+trên GitHub (kể cả màn hình nhỏ) và không bị nhầm lẫn giữa các nhóm khi tra cứu. Mỗi nhóm gồm:
+- **Bảng đặc tả test case** (`ID | Tính năng | Tiền điều kiện | Dữ liệu/thao tác | Kết quả mong đợi | Trạng thái`).
+- **Bảng ghi nhận khi chạy** ngay bên dưới (chỉ liệt kê những ID đã thực thi ít nhất một lần).
+
+Mục lục:
+1. [Môi trường & khởi động (W1-ENV)](#1-môi-trường--khởi-động-w1-env)
+2. [Quản lý sân (W1-COURT)](#2-quản-lý-sân-w1-court)
+3. [Xác thực tài khoản (W1-AUTH)](#3-xác-thực-tài-khoản-w1-auth)
+4. [Đặt sân (W1-BOOK)](#4-đặt-sân-w1-book)
+5. [Quản trị (W1-ADMIN)](#5-quản-trị-w1-admin)
+
 ## Quy tắc và dữ liệu dùng chung
+
+Áp dụng cho tất cả 5 nhóm bên dưới:
 
 - Chạy trên SQL Server `AuDB` đã migrate bằng `docs/database/migration_booking_detail.sql`; ứng dụng đọc cấu hình từ `DB_URL`, `DB_USER`, `DB_PASSWORD`.
 - API tạo tài khoản: `POST /api/auth/register`; đăng nhập: `POST /api/auth/login`; xem phiên: `GET /api/auth/me`; đăng xuất: `POST /api/auth/logout`.
@@ -14,7 +28,13 @@
 - Trong mọi ca dùng dữ liệu mới hoặc booking fixture riêng, ghi lại ngày/giờ, ID và người dùng thực tế. Không phụ thuộc cố định vào dữ liệu demo có ngày dựa trên `GETDATE()`.
 - Ở các ví dụ có `<suffix>`, thay placeholder bằng chuỗi số duy nhất (ví dụ `4821`); không gửi nguyên dấu ngoặc nhọn. Khi tạo phone, bảo đảm tổng số chữ số là 9–15.
 
-## Test cases
+---
+
+## 1. Môi trường & khởi động (W1-ENV)
+
+**Công dụng:** xác nhận ứng dụng khởi động được, trang chủ tải đúng tài nguyên, và endpoint `/api/health`
+báo đúng trạng thái kết nối database — cả khi DB hoạt động lẫn khi DB lỗi. Đây là nhóm nền tảng: cần Đạt
+trước khi test các nhóm khác, vì mọi API đều phụ thuộc ứng dụng chạy được và DB kết nối được.
 
 | ID | Tính năng | Tiền điều kiện | Dữ liệu / thao tác | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|---|
@@ -22,9 +42,47 @@
 | W1-ENV-02 | Trang chủ và tài nguyên | Ứng dụng đang chạy | Mở `http://localhost:8080/`; kiểm tra trang và request HTML/CSS/JS/ảnh trong DevTools Network | Trang AU Badminton hiển thị; tài nguyên giao diện được tải thành công | Đạt khi kiểm tra lại |
 | W1-ENV-03 | Health API khi DB hoạt động | Ứng dụng và `AuDB` hoạt động | Gửi `GET /api/health` | HTTP 200; body `success=true`, `status="OK"`, có `database` và `timestamp` | Đạt |
 | W1-ENV-04 | Health API khi DB lỗi | Ứng dụng đang chạy nhưng cố ý cấu hình DB sai hoặc DB không khả dụng | Gửi `GET /api/health` | HTTP 200; body `success=false`, `status="ERROR"`, có thông báo không kết nối được DB. Không coi chỉ HTTP 200 là health thành công | Chưa chạy |
+
+### Ghi nhận khi chạy — W1-ENV
+
+| Test ID | Ngày chạy | Người chạy | Kết quả thực tế | Bằng chứng / ghi chú |
+|---|---|---|---|---|
+| W1-ENV-02 | 24/11/2026 | Người dùng | Trang chủ hiển thị trắng, không có nội dung | Kết quả lần chạy đầu do người dùng báo trong chat |
+| W1-ENV-02 | 24/11/2026 | Codex | Đạt khi kiểm tra lại: trang chủ hiển thị đầy đủ; HTML, CSS, JavaScript và ảnh trả HTTP 200 | Kiểm tra trên Edge và GET tài nguyên local; lần kiểm tra lại khác kết quả lần đầu |
+| W1-ENV-03 | 24/11/2026 | Codex | Đạt: HTTP 200, `success=true`, `status=OK`, `AuDB connected (Java JDBC)` và timestamp | GET `/api/health` trên ứng dụng local |
+
+---
+
+## 2. Quản lý sân (W1-COURT)
+
+**Công dụng:** kiểm tra API đọc dữ liệu sân — danh sách sân (`GET /api/courts`) và chi tiết một sân
+(`GET /api/courts/{id}`) — gồm cả trường hợp sân không tồn tại. Đây là dữ liệu nền mà nhóm Đặt Sân
+(W1-BOOK) phụ thuộc vào, nên nên chạy và Đạt trước nhóm 4.
+
+| ID | Tính năng | Tiền điều kiện | Dữ liệu / thao tác | Kết quả mong đợi | Trạng thái |
+|---|---|---|---|---|---|
 | W1-COURT-01 | Danh sách sân | Có ít nhất một sân trong DB | Gọi `GET /api/courts`; đối chiếu tên, loại sân, giá và `live_status` | HTTP 200; dữ liệu sân đầy đủ. `live_status="OCCUPIED"` chỉ khi có booking `CONFIRMED` bao phủ thời điểm hiện tại; booking `PENDING` không làm sân thành `OCCUPIED` | Đạt |
 | W1-COURT-02 | Chi tiết sân hợp lệ | Có sân ID `C` trong DB; biết booking của sân `C` trong ngày kiểm tra | Gọi `GET /api/courts/C` | HTTP 200; trả đúng sân; `bookingsToday` chỉ gồm lịch `PENDING`/`CONFIRMED` của sân `C` trong ngày theo SQL Server | Đạt |
 | W1-COURT-03 | Chi tiết sân không tồn tại | Xác nhận ID `C` không có trong DB trước khi chạy | Gọi `GET /api/courts/C` | HTTP 404; body `success=false`, thông báo `Không tìm thấy sân` | Đạt |
+
+### Ghi nhận khi chạy — W1-COURT
+
+| Test ID | Ngày chạy | Người chạy | Kết quả thực tế | Bằng chứng / ghi chú |
+|---|---|---|---|---|
+| W1-COURT-01 | 24/11/2026 | Codex | Đạt: HTTP 200, sáu sân trả đủ tên/loại/giá/trạng thái; cả sáu hiện `AVAILABLE` | GET `/api/courts` trên ứng dụng local |
+| W1-COURT-02 | 24/11/2026 | Codex | Đạt: HTTP 200; sân ID 1 trả đúng thông tin và `bookingsToday=[]` | GET `/api/courts/1` trên ứng dụng local |
+| W1-COURT-03 | 24/11/2026 | Codex | Đạt: HTTP 404, `success=false`, thông báo `Không tìm thấy sân` | GET `/api/courts/999999` trên ứng dụng local |
+
+---
+
+## 3. Xác thực tài khoản (W1-AUTH)
+
+**Công dụng:** kiểm tra luồng đăng ký/đăng nhập/đăng xuất và validate dữ liệu ở biên (độ dài `fullname`,
+`username`, `password`, định dạng `phone`), cùng việc chặn trùng `username`/`phone`. Tài khoản tạo ra ở
+nhóm này (ví dụ `W1-AUTH-01`) thường được dùng làm tiền điều kiện cho nhóm Đặt Sân (W1-BOOK).
+
+| ID | Tính năng | Tiền điều kiện | Dữ liệu / thao tác | Kết quả mong đợi | Trạng thái |
+|---|---|---|---|---|---|
 | W1-AUTH-01 | Đăng ký hợp lệ | Username và phone chưa tồn tại; dùng suffix duy nhất cho lần chạy | Gửi form/API với `fullname="Test User"`, username `test_<suffix>`, password `TestPass123`, phone `+84912345678<suffix>` (đảm bảo tổng 9–15 chữ số) | HTTP 201; thông báo thành công; tài khoản được tạo với role `user` | Đạt |
 | W1-AUTH-02 | Đăng ký thiếu trường | Đang ở trang đăng ký | Bỏ trống lần lượt từng trường bắt buộc `fullname`, `username`, `password`, `phone`; mỗi lần chỉ thay một trường | HTTP 400 cho từng request; giao diện/API báo validation; không tạo tài khoản | Đạt |
 | W1-AUTH-03 | Biên fullname | Username/phone mới ở mỗi lần đăng ký | Thử riêng fullname 1, 2, 100, 101 ký tự và fullname chứa `<` hoặc `>`; các trường còn lại hợp lệ | Fullname 1/101 ký tự hoặc chứa `<`/`>` → HTTP 400; fullname 2/100 ký tự → HTTP 201 | Đạt |
@@ -35,6 +93,37 @@
 | W1-AUTH-08 | Đăng nhập hợp lệ và giữ session | Có tài khoản user hợp lệ, ví dụ tài khoản vừa tạo ở `W1-AUTH-01` | Đăng nhập đúng username/password; giữ cookie; gọi `GET /api/auth/me` bằng cùng cookie | Login HTTP 200, body có user; `/me` HTTP 200 và trả đúng user/role; nếu kiểm tra UI thì user được chuyển tới trang phù hợp | Đạt |
 | W1-AUTH-09 | Đăng nhập sai | Có một username hợp lệ | Chạy riêng: username đúng/password sai; username không tồn tại/password bất kỳ | Mỗi lần HTTP 401, thông báo `Sai tài khoản hoặc mật khẩu`; không tạo phiên xác thực | Đạt |
 | W1-AUTH-10 | Đăng xuất | Đã đăng nhập và có cookie session | Gọi `POST /api/auth/logout`, sau đó gọi `GET /api/auth/me` với cùng cookie jar | Logout HTTP 200; `/me` HTTP 401, thông báo `Phiên đăng nhập đã hết hạn` | Đạt |
+
+### Ghi nhận khi chạy — W1-AUTH
+
+| Test ID | Ngày chạy | Người chạy | Kết quả thực tế | Bằng chứng / ghi chú |
+|---|---|---|---|---|
+| W1-AUTH-02 | 24/11/2026 | Codex | Đạt: thiếu lần lượt fullname, username, password và phone đều trả HTTP 400 | API register; các payload bị từ chối trước khi ghi DB |
+| W1-AUTH-03 | 24/11/2026 | Codex | Chạy một phần: fullname 1/101 ký tự và chứa `<` bị từ chối HTTP 400 | Chưa chạy biên hợp lệ 2/100 ký tự và dấu `>` riêng |
+| W1-AUTH-04 | 24/11/2026 | Codex | Chạy một phần: username 2 ký tự/sai ký tự, password 7/73 ký tự đều trả HTTP 400 | Chưa chạy biên hợp lệ 3/30 ký tự và password 8/72 ký tự |
+| W1-AUTH-05 | 24/11/2026 | Codex | Chạy một phần: phone 8/16 chữ số, có chữ hoặc dấu `+` ở giữa đều trả HTTP 400 | Chưa chạy phone hợp lệ 9/15 chữ số |
+| W1-AUTH-06 | 24/11/2026 | Codex | Đạt: đăng ký username đã tồn tại trả HTTP 409 | API register với username `admin` và phone mới; không tạo tài khoản |
+| W1-AUTH-07 | 24/11/2026 | Codex | Đạt: đăng ký phone đã tồn tại trả HTTP 409 | API register với phone `0901234567` và username mới; không tạo tài khoản |
+| W1-AUTH-09 | 24/11/2026 | Codex | Chạy một phần: username `admin` với mật khẩu sai trả HTTP 401 và thông báo đúng | Chưa chạy trường hợp username không tồn tại |
+| W1-AUTH-01 | 24/11/2026 | Codex | Đạt: hai tài khoản fixture đăng ký thành công HTTP 201; role user; sau kiểm tra đã xóa tài khoản | Tài khoản test tạm dùng cho các ca session/booking; endpoint xóa trả HTTP 200 và ẩn danh lịch sử |
+| W1-AUTH-03 | 24/11/2026 | Codex | Đạt khi kiểm tra đủ biên: fullname 2/100 ký tự trả HTTP 201; 1/101 ký tự và chứa `<`/`>` trả HTTP 400 | Tạo và xóa riêng các tài khoản cho trường hợp hợp lệ |
+| W1-AUTH-04 | 24/11/2026 | Codex | Đạt khi kiểm tra đủ biên: username 3/30 và password 8/72 ký tự trả HTTP 201; username 2/31/sai mẫu, password 7/73 trả HTTP 400 | Mỗi ca dùng dữ liệu mới; tài khoản hợp lệ đã xóa sau kiểm tra |
+| W1-AUTH-05 | 24/11/2026 | Codex | Đạt khi kiểm tra đủ biên: phone 9/15 chữ số trả HTTP 201; phone 8/16 chữ số, chữ hoặc dấu `+` sai vị trí trả HTTP 400 | Account được tạo ở các biên hợp lệ đã xóa sau kiểm tra |
+| W1-AUTH-08 | 24/11/2026 | Codex | Đạt: đăng nhập user trả HTTP 200; giữ cookie gọi `/api/auth/me` trả HTTP 200 đúng user | Chạy với tài khoản fixture; tài khoản đã xóa sau kiểm tra |
+| W1-AUTH-09 | 24/11/2026 | Codex | Đạt: sai mật khẩu của `admin` và username không tồn tại đều trả HTTP 401 | Không tạo phiên xác thực |
+| W1-AUTH-10 | 24/11/2026 | Codex | Đạt: logout HTTP 200; gọi `/api/auth/me` bằng cookie cũ trả HTTP 401 | Chạy với tài khoản fixture đã xóa sau kiểm tra |
+
+---
+
+## 4. Đặt sân (W1-BOOK)
+
+**Công dụng:** kiểm tra toàn bộ luồng tạo và quản lý booking — dữ liệu hợp lệ/thiếu/sai, thời lượng ở biên
+(30–720 phút), trùng lịch, ngoài giờ mở cửa, quyền hạn (admin không được đặt sân, khách chưa đăng nhập bị
+chặn), và việc mỗi user chỉ xem được booking của chính mình. Phụ thuộc dữ liệu từ nhóm W1-COURT (sân) và
+W1-AUTH (tài khoản đăng nhập).
+
+| ID | Tính năng | Tiền điều kiện | Dữ liệu / thao tác | Kết quả mong đợi | Trạng thái |
+|---|---|---|---|---|---|
 | W1-BOOK-01 | Đặt sân hợp lệ | Đã đăng nhập user; sân tồn tại và slot trống; giờ nằm trong giờ mở cửa; biết `auto_approve` | Gửi `POST /api/bookings` với `court_id` hợp lệ, ngày D+7, giờ tương lai 60 phút, payment `BANK_TRANSFER` | HTTP 201; có `booking_id`, `court_amount`; booking được lưu. Trạng thái là `PENDING` nếu `auto_approve=false`, hoặc `CONFIRMED` nếu true; amount khớp giá sân và thời lượng | Đạt |
 | W1-BOOK-02 | Đặt sân thiếu/sai trường | Đã đăng nhập user; sân và thời gian khác hợp lệ | Gửi riêng từng request thiếu/sai `court_id`, `date`, `start_time`, `end_time`, hoặc `payment_method` | HTTP 400; thông báo lỗi phù hợp; không tạo booking | Đạt |
 | W1-BOOK-03 | Thời lượng không hợp lệ | Đã đăng nhập user; sân tồn tại; thời điểm trong tương lai và trong giờ mở cửa | Thử riêng: end bằng start; end trước start; thời lượng 29 phút; 721 phút | Mỗi request HTTP 400; không tạo booking | Đạt |
@@ -49,42 +138,13 @@
 | W1-BOOK-12 | Lịch sử chỉ hiện booking của user hiện tại | Có hai user A/B với số điện thoại khác nhau và booking riêng | Đăng nhập A; gọi `GET /api/bookings`, sau đó thử `GET /api/bookings?phone=<phone-B>` | Cả hai response HTTP 200 nhưng chỉ chứa booking của A; tham số phone client không cho phép đọc lịch B | Đạt |
 | W1-BOOK-13 | Xem booking của user khác | Có booking thuộc user B; đăng nhập user A | Gọi `GET /api/bookings/{id-B}` | HTTP 403; không trả thông tin booking của B | Đạt |
 | W1-BOOK-14 | Khách chưa đăng nhập xem danh sách | Không có session | Gọi `GET /api/bookings` | HTTP 401; body báo `Vui lòng đăng nhập`; không trả dữ liệu booking | Đạt |
-| W1-ADMIN-01 | User/khách bị chặn khỏi API quản lý sân | Chạy riêng không đăng nhập và đăng nhập user thường; ghi lại dữ liệu sân trước test | Với mỗi trạng thái đăng nhập, gọi riêng POST thêm sân, PUT sửa sân, PATCH IoT và DELETE sân | Khách chưa đăng nhập → HTTP 401; user thường → HTTP 403; dữ liệu sân và trạng thái IoT không đổi | Đạt |
-| W1-ADMIN-02 | Admin quản lý sân | Đã đăng nhập admin; có sân fixture không ảnh hưởng dữ liệu demo | Tạo sân mới, sửa sân, đổi trạng thái IoT, rồi xóa sân fixture (mỗi thao tác xác minh riêng) | API trả thành công tương ứng; dữ liệu thay đổi đúng; xóa fixture không có booking thành công | Chưa chạy |
-| W1-ADMIN-03 | Admin xác nhận booking | Đã đăng nhập admin; có booking fixture `PENDING` | PATCH `/api/bookings/{id}/status` với `status=CONFIRMED`; đọc lại booking | PATCH HTTP 200; booking chuyển thành `CONFIRMED` trong API/DB | Chưa chạy |
-| W1-ADMIN-04 | User không tự xác nhận booking của mình | Đã đăng nhập user là chủ booking fixture `PENDING` | PATCH `/api/bookings/{id}/status` với `status=CONFIRMED`; đọc lại booking | HTTP 403; thông báo chỉ admin được xác nhận; trạng thái vẫn `PENDING` | Đạt |
-| W1-ADMIN-05 | User không sửa booking người khác | Đã đăng nhập user A; booking fixture `PENDING` thuộc user B | PATCH booking B sang `CANCELLED` | HTTP 403; trạng thái booking B không đổi | Đạt |
-| W1-ADMIN-06 | User hủy booking của mình | Đã đăng nhập user là chủ booking fixture trong tương lai, trạng thái `PENDING` hoặc `CONFIRMED` | PATCH trạng thái booking sang `CANCELLED`; đọc lại booking | HTTP 200; trạng thái chuyển thành `CANCELLED` | Đạt |
-| W1-ADMIN-07 | Chuyển trạng thái không hợp lệ/đơn đã hủy | Đã đăng nhập admin; có booking fixture `CANCELLED` | Thử đổi đơn đã hủy sang `CONFIRMED`; thử status không hỗ trợ như `PENDING` | Đổi từ `CANCELLED` trả HTTP 409; status không hỗ trợ trả HTTP 400; trạng thái không đổi | Chưa chạy |
-| W1-ADMIN-08 | User hủy booking đã bắt đầu | Đã đăng nhập user là chủ booking đã bắt đầu | PATCH trạng thái sang `CANCELLED` | HTTP 409; thông báo không thể hủy lịch đã bắt đầu; trạng thái không đổi | Chưa chạy |
 
-## Ghi nhận khi chạy
+### Ghi nhận khi chạy — W1-BOOK
 
 | Test ID | Ngày chạy | Người chạy | Kết quả thực tế | Bằng chứng / ghi chú |
 |---|---|---|---|---|
-| W1-ENV-02 | 24/11/2026 | Người dùng | Trang chủ hiển thị trắng, không có nội dung | Kết quả lần chạy đầu do người dùng báo trong chat |
-| W1-ENV-02 | 24/11/2026 | Codex | Đạt khi kiểm tra lại: trang chủ hiển thị đầy đủ; HTML, CSS, JavaScript và ảnh trả HTTP 200 | Kiểm tra trên Edge và GET tài nguyên local; lần kiểm tra lại khác kết quả lần đầu |
-| W1-ENV-03 | 24/11/2026 | Codex | Đạt: HTTP 200, `success=true`, `status=OK`, `AuDB connected (Java JDBC)` và timestamp | GET `/api/health` trên ứng dụng local |
-| W1-COURT-01 | 24/11/2026 | Codex | Đạt: HTTP 200, sáu sân trả đủ tên/loại/giá/trạng thái; cả sáu hiện `AVAILABLE` | GET `/api/courts` trên ứng dụng local |
-| W1-COURT-02 | 24/11/2026 | Codex | Đạt: HTTP 200; sân ID 1 trả đúng thông tin và `bookingsToday=[]` | GET `/api/courts/1` trên ứng dụng local |
-| W1-COURT-03 | 24/11/2026 | Codex | Đạt: HTTP 404, `success=false`, thông báo `Không tìm thấy sân` | GET `/api/courts/999999` trên ứng dụng local |
-| W1-AUTH-02 | 24/11/2026 | Codex | Đạt: thiếu lần lượt fullname, username, password và phone đều trả HTTP 400 | API register; các payload bị từ chối trước khi ghi DB |
-| W1-AUTH-03 | 24/11/2026 | Codex | Chạy một phần: fullname 1/101 ký tự và chứa `<` bị từ chối HTTP 400 | Chưa chạy biên hợp lệ 2/100 ký tự và dấu `>` riêng |
-| W1-AUTH-04 | 24/11/2026 | Codex | Chạy một phần: username 2 ký tự/sai ký tự, password 7/73 ký tự đều trả HTTP 400 | Chưa chạy biên hợp lệ 3/30 ký tự và password 8/72 ký tự |
-| W1-AUTH-05 | 24/11/2026 | Codex | Chạy một phần: phone 8/16 chữ số, có chữ hoặc dấu `+` ở giữa đều trả HTTP 400 | Chưa chạy phone hợp lệ 9/15 chữ số |
-| W1-AUTH-06 | 24/11/2026 | Codex | Đạt: đăng ký username đã tồn tại trả HTTP 409 | API register với username `admin` và phone mới; không tạo tài khoản |
-| W1-AUTH-07 | 24/11/2026 | Codex | Đạt: đăng ký phone đã tồn tại trả HTTP 409 | API register với phone `0901234567` và username mới; không tạo tài khoản |
-| W1-AUTH-09 | 24/11/2026 | Codex | Chạy một phần: username `admin` với mật khẩu sai trả HTTP 401 và thông báo đúng | Chưa chạy trường hợp username không tồn tại |
 | W1-BOOK-11 | 24/11/2026 | Codex | Đạt: tạo booking khi chưa đăng nhập trả HTTP 401 | POST `/api/bookings` với payload hợp lệ, không có session |
 | W1-BOOK-14 | 24/11/2026 | Codex | Đạt theo hành vi thực tế: GET danh sách khi chưa đăng nhập trả HTTP 401 | Interceptor yêu cầu đăng nhập trước controller; đã sửa kết quả mong đợi ở ca này |
-| W1-ADMIN-01 | 24/11/2026 | Codex | Chạy một phần: khách chưa đăng nhập gọi POST/PUT/PATCH IoT/DELETE sân đều trả HTTP 401 | Chưa thử user thường có session; các request bị chặn trước khi cập nhật dữ liệu |
-| W1-AUTH-01 | 24/11/2026 | Codex | Đạt: hai tài khoản fixture đăng ký thành công HTTP 201; role user; sau kiểm tra đã xóa tài khoản | Tài khoản test tạm dùng cho các ca session/booking; endpoint xóa trả HTTP 200 và ẩn danh lịch sử |
-| W1-AUTH-03 | 24/11/2026 | Codex | Đạt khi kiểm tra đủ biên: fullname 2/100 ký tự trả HTTP 201; 1/101 ký tự và chứa `<`/`>` trả HTTP 400 | Tạo và xóa riêng các tài khoản cho trường hợp hợp lệ |
-| W1-AUTH-04 | 24/11/2026 | Codex | Đạt khi kiểm tra đủ biên: username 3/30 và password 8/72 ký tự trả HTTP 201; username 2/31/sai mẫu, password 7/73 trả HTTP 400 | Mỗi ca dùng dữ liệu mới; tài khoản hợp lệ đã xóa sau kiểm tra |
-| W1-AUTH-05 | 24/11/2026 | Codex | Đạt khi kiểm tra đủ biên: phone 9/15 chữ số trả HTTP 201; phone 8/16 chữ số, chữ hoặc dấu `+` sai vị trí trả HTTP 400 | Account được tạo ở các biên hợp lệ đã xóa sau kiểm tra |
-| W1-AUTH-08 | 24/11/2026 | Codex | Đạt: đăng nhập user trả HTTP 200; giữ cookie gọi `/api/auth/me` trả HTTP 200 đúng user | Chạy với tài khoản fixture; tài khoản đã xóa sau kiểm tra |
-| W1-AUTH-09 | 24/11/2026 | Codex | Đạt: sai mật khẩu của `admin` và username không tồn tại đều trả HTTP 401 | Không tạo phiên xác thực |
-| W1-AUTH-10 | 24/11/2026 | Codex | Đạt: logout HTTP 200; gọi `/api/auth/me` bằng cookie cũ trả HTTP 401 | Chạy với tài khoản fixture đã xóa sau kiểm tra |
 | W1-BOOK-01 | 24/11/2026 | Codex | Đạt: đặt sân bằng user và slot trống trả HTTP 201, có mã booking và số tiền; booking được hủy sau kiểm tra | API local; fixture tài khoản và lịch đã được dọn |
 | W1-BOOK-02 | 24/11/2026 | Codex | Đạt: thiếu lần lượt court/date/start/end/payment method hoặc payment method sai đều trả HTTP 400 | Payload gửi bằng user đã đăng nhập; không tạo booking từ request lỗi |
 | W1-BOOK-03 | 24/11/2026 | Codex | Đạt: end bằng start, end trước start, 29 phút và 721 phút đều trả HTTP 400 | Các ca dùng ngày tương lai và giờ nằm trong khung hoạt động |
@@ -96,6 +156,31 @@
 | W1-BOOK-09 | 24/11/2026 | Codex | Đạt: slot bắt đầu đúng lúc lịch trước kết thúc và slot giao với booking đã hủy đều tạo được (HTTP 201) | Booking fixture được hủy và tài khoản test đã xóa |
 | W1-BOOK-12 | 24/11/2026 | Codex | Đạt: danh sách của A có booking A; thêm `phone` của B vẫn không trả booking B | Hai tài khoản có booking riêng; đã hủy lịch và xóa cả hai tài khoản |
 | W1-BOOK-13 | 24/11/2026 | Codex | Đạt: user A đọc booking B nhận HTTP 403 | Không lộ dữ liệu booking B |
+
+---
+
+## 5. Quản trị (W1-ADMIN)
+
+**Công dụng:** kiểm tra quyền của vai trò `admin` — chặn user thường/khách khỏi các API quản lý sân, CRUD
+sân, xác nhận/hủy booking đúng quyền hạn (chỉ admin được `CONFIRMED`, user chỉ được tự hủy đơn của mình),
+và các ràng buộc chuyển trạng thái không hợp lệ (đơn đã `CANCELLED`, đơn đã bắt đầu).
+
+| ID | Tính năng | Tiền điều kiện | Dữ liệu / thao tác | Kết quả mong đợi | Trạng thái |
+|---|---|---|---|---|---|
+| W1-ADMIN-01 | User/khách bị chặn khỏi API quản lý sân | Chạy riêng không đăng nhập và đăng nhập user thường; ghi lại dữ liệu sân trước test | Với mỗi trạng thái đăng nhập, gọi riêng POST thêm sân, PUT sửa sân, PATCH IoT và DELETE sân | Khách chưa đăng nhập → HTTP 401; user thường → HTTP 403; dữ liệu sân và trạng thái IoT không đổi | Đạt |
+| W1-ADMIN-02 | Admin quản lý sân | Đã đăng nhập admin; có sân fixture không ảnh hưởng dữ liệu demo | Tạo sân mới, sửa sân, đổi trạng thái IoT, rồi xóa sân fixture (mỗi thao tác xác minh riêng) | API trả thành công tương ứng; dữ liệu thay đổi đúng; xóa fixture không có booking thành công | Chưa chạy |
+| W1-ADMIN-03 | Admin xác nhận booking | Đã đăng nhập admin; có booking fixture `PENDING` | PATCH `/api/bookings/{id}/status` với `status=CONFIRMED`; đọc lại booking | PATCH HTTP 200; booking chuyển thành `CONFIRMED` trong API/DB | Chưa chạy |
+| W1-ADMIN-04 | User không tự xác nhận booking của mình | Đã đăng nhập user là chủ booking fixture `PENDING` | PATCH `/api/bookings/{id}/status` với `status=CONFIRMED`; đọc lại booking | HTTP 403; thông báo chỉ admin được xác nhận; trạng thái vẫn `PENDING` | Đạt |
+| W1-ADMIN-05 | User không sửa booking người khác | Đã đăng nhập user A; booking fixture `PENDING` thuộc user B | PATCH booking B sang `CANCELLED` | HTTP 403; trạng thái booking B không đổi | Đạt |
+| W1-ADMIN-06 | User hủy booking của mình | Đã đăng nhập user là chủ booking fixture trong tương lai, trạng thái `PENDING` hoặc `CONFIRMED` | PATCH trạng thái booking sang `CANCELLED`; đọc lại booking | HTTP 200; trạng thái chuyển thành `CANCELLED` | Đạt |
+| W1-ADMIN-07 | Chuyển trạng thái không hợp lệ/đơn đã hủy | Đã đăng nhập admin; có booking fixture `CANCELLED` | Thử đổi đơn đã hủy sang `CONFIRMED`; thử status không hỗ trợ như `PENDING` | Đổi từ `CANCELLED` trả HTTP 409; status không hỗ trợ trả HTTP 400; trạng thái không đổi | Chưa chạy |
+| W1-ADMIN-08 | User hủy booking đã bắt đầu | Đã đăng nhập user là chủ booking đã bắt đầu | PATCH trạng thái sang `CANCELLED` | HTTP 409; thông báo không thể hủy lịch đã bắt đầu; trạng thái không đổi | Chưa chạy |
+
+### Ghi nhận khi chạy — W1-ADMIN
+
+| Test ID | Ngày chạy | Người chạy | Kết quả thực tế | Bằng chứng / ghi chú |
+|---|---|---|---|---|
+| W1-ADMIN-01 | 24/11/2026 | Codex | Chạy một phần: khách chưa đăng nhập gọi POST/PUT/PATCH IoT/DELETE sân đều trả HTTP 401 | Chưa thử user thường có session; các request bị chặn trước khi cập nhật dữ liệu |
 | W1-ADMIN-01 | 24/11/2026 | Codex | Đạt: guest bị chặn bằng HTTP 401; user thường bị chặn bằng HTTP 403 trên POST/PUT/PATCH IoT/DELETE; danh sách sân trước/sau giống nhau | Kiểm tra GET danh sách sân trước và sau các request; user fixture đã xóa |
 | W1-ADMIN-04 | 24/11/2026 | Codex | Đạt: chủ booking tự PATCH sang `CONFIRMED` nhận HTTP 403 | Booking vẫn chưa được xác nhận; fixture đã hủy và xóa |
 | W1-ADMIN-05 | 24/11/2026 | Codex | Đạt: user A PATCH booking B sang `CANCELLED` nhận HTTP 403 | Đọc booking B không được phép (HTTP 403); booking của B không đổi do request bị từ chối |
