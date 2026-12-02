@@ -42,6 +42,17 @@ public abstract class BaseSeleniumTest {
     protected static final String TEST_PASSWORD = "TestPass123";
     protected static final ObjectMapper JSON = new ObjectMapper();
 
+    /**
+     * Ẩn cảnh báo "Unable to find CDP implementation matching ..." của Selenium khi Chrome mới hơn
+     * Selenium. Các test này không dùng DevTools (CDP) nên cảnh báo đó vô hại. Giữ tham chiếu static
+     * để logger không bị dọn rác làm mất cấu hình.
+     */
+    private static final java.util.logging.Logger SELENIUM_LOG = java.util.logging.Logger.getLogger("org.openqa.selenium");
+
+    static {
+        SELENIUM_LOG.setLevel(java.util.logging.Level.SEVERE);
+    }
+
     protected WebDriver driver;
     protected WebDriverWait wait;
     private final List<String[]> createdAccounts = new ArrayList<>();

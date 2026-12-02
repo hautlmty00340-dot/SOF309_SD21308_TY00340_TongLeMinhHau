@@ -1,9 +1,11 @@
 package com.aubadminton.ui;
 
+import com.aubadminton.ui.pages.Ui;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -37,7 +39,9 @@ class HomePageSeleniumTest extends BaseSeleniumTest {
         open("/index.html");
         wait.until(d -> d.findElement(By.id("activeCourtCount")).getText().matches("\\d+"));
 
-        driver.findElement(By.linkText("Xem Danh Sách Sân")).click();
+        // Nút nằm trong khối có hiệu ứng fade-in: tìm theo DOM rồi chờ tới khi bấm được.
+        By viewCourts = By.xpath("//a[contains(normalize-space(.), 'Xem Danh Sách Sân')]");
+        Ui.click(driver, wait.until(ExpectedConditions.elementToBeClickable(viewCourts)));
         wait.until(d -> d.getCurrentUrl().contains("courts.html"));
     }
 }

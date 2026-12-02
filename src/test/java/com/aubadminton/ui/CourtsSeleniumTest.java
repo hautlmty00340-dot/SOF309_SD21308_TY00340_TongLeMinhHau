@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.aubadminton.ui.pages.CourtDetailPage;
 import com.aubadminton.ui.pages.CourtsPage;
+import com.aubadminton.ui.pages.Ui;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -42,7 +43,7 @@ class CourtsSeleniumTest extends BaseSeleniumTest {
         String expectedName = page.courtNames().get(0);
         String href = page.bookButtonOf(first).getAttribute("href");
 
-        page.bookButtonOf(first).click();
+        Ui.click(driver, page.bookButtonOf(first));
         CourtDetailPage detail = new CourtDetailPage(driver, BASE_URL).waitLoaded();
 
         assertEquals(href, driver.getCurrentUrl(), "Phải chuyển tới link của nút Đặt Sân Ngay");

@@ -3,6 +3,7 @@ package com.aubadminton.ui;
 import java.util.Map;
 
 import com.aubadminton.ui.pages.LoginPage;
+import com.aubadminton.ui.pages.Ui;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -73,10 +74,10 @@ class LoginSeleniumTest extends BaseSeleniumTest {
 
         By avatar = By.cssSelector(".au-navbar .au-avatar");
         wait.until(d -> d.findElement(avatar).getAttribute("aria-haspopup") != null);
-        driver.findElement(avatar).click();
+        Ui.click(driver, driver.findElement(avatar));
         By logoutButton = By.cssSelector(".account-popover .account-danger");
         wait.until(d -> d.findElement(logoutButton).isDisplayed());
-        driver.findElement(logoutButton).click();
+        Ui.click(driver, driver.findElement(logoutButton));
 
         wait.until(d -> d.getCurrentUrl().endsWith("/index.html"));
         JsonNode me = api("GET", "/api/auth/me", null).json();
