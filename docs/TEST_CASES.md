@@ -87,7 +87,7 @@ Mục lục:
 | W1-BOOK-10 | Admin không đặt sân | Đăng nhập bằng tài khoản admin | Mở trang chi tiết sân | Cảnh báo phải dùng tài khoản khách hàng và chuyển về trang quản trị | Đạt |
 | W1-BOOK-11 | Khách chưa đăng nhập đặt sân | Chưa đăng nhập | Mở chi tiết sân, chọn giờ, bấm Xác Nhận Đặt Sân | Cảnh báo yêu cầu đăng nhập; chuyển tới trang Đăng nhập | Đạt |
 | W1-BOOK-12 | Chỉ thấy lịch của mình | User A đã có lịch; user B mới | Đăng nhập B, mở Lịch Đặt Sân | B có 0 lịch, không thấy lịch của A | Đạt |
-| W1-BOOK-14 | Khách mở Lịch Đặt Sân | Chưa đăng nhập | Mở trang Lịch Đặt Sân | Cảnh báo "Vui lòng đăng nhập để xem lịch sử đặt sân!"; chuyển tới trang Đăng nhập | Đạt |
+| W1-BOOK-13 | Khách mở Lịch Đặt Sân | Chưa đăng nhập | Mở trang Lịch Đặt Sân | Cảnh báo "Vui lòng đăng nhập để xem lịch sử đặt sân!"; chuyển tới trang Đăng nhập | Đạt |
 
 ---
 
@@ -101,10 +101,10 @@ Mục lục:
 | W1-ADMIN-02 | Admin quản lý sân | Đăng nhập admin | Trang Quản lý sân: thêm sân test, sửa giá, đổi đèn IoT, xóa sân test | Mỗi thao tác hiện thông báo thành công; danh sách sân cập nhật đúng | Đạt |
 | W1-ADMIN-03 | Admin xác nhận lịch | Đăng nhập admin; có lịch đang chờ duyệt | Trang Quản lý đặt sân: bấm xác nhận lịch | Lịch chuyển sang "Đã xác nhận"; khách thấy "XÁC NHẬN" trong Lịch Đặt Sân | Đạt |
 | W1-ADMIN-04 | Khách không tự xác nhận | Khách có lịch chờ duyệt | Mở Lịch Đặt Sân | Lịch chỉ có nút Hủy, không có nút xác nhận | Đạt |
-| W1-ADMIN-06 | Khách tự hủy lịch | Khách có lịch trong tương lai | Lịch Đặt Sân: bấm nút hủy, đồng ý | Hiện "Đã hủy lịch thành công"; lịch chuyển "ĐÃ HỦY"; ô Đã Hủy tăng 1 | Đạt |
-| W1-ADMIN-07 | Lịch đã hủy không xác nhận lại được | Đăng nhập admin; có lịch đã hủy | Trang Quản lý đặt sân: xem lịch đã hủy | Trạng thái "Đã Hủy"; không có nút Duyệt hay Hủy cho lịch đó | Đạt |
+| W1-ADMIN-05 | Khách tự hủy lịch | Khách có lịch trong tương lai | Lịch Đặt Sân: bấm nút hủy, đồng ý | Hiện "Đã hủy lịch thành công"; lịch chuyển "ĐÃ HỦY"; ô Đã Hủy tăng 1 | Đạt |
+| W1-ADMIN-06 | Lịch đã hủy không xác nhận lại được | Đăng nhập admin; có lịch đã hủy | Trang Quản lý đặt sân: xem lịch đã hủy | Trạng thái "Đã Hủy"; không có nút Duyệt hay Hủy cho lịch đó | Đạt |
 
-Các ca cần admin (W1-BOOK-10, W1-ADMIN-02, 03, 07) nằm trong `AdminSeleniumTest` và chỉ chạy khi truyền
+Các ca cần admin (W1-BOOK-10, W1-ADMIN-02, 03, 06) nằm trong `AdminSeleniumTest` và chỉ chạy khi truyền
 mật khẩu admin: `mvn test "-Dtest=AdminSeleniumTest" "-Dau.adminPassword=<mật khẩu admin>"`. Mật khẩu không được ghi trong code.
 
 ---
@@ -147,12 +147,12 @@ Cách chạy: bật web, rồi chạy `mvn test` (thêm `"-Dselenium.headless=fa
 | W1-BOOK-10 | `AdminSeleniumTest` → `adminCannotBook` (cần mật khẩu admin) |
 | W1-BOOK-11 | `BookingSeleniumTest` → `guestCannotSubmitBooking` |
 | W1-BOOK-12 | `BookingSeleniumTest` → `historyShowsOnlyCurrentUsersBookings` |
-| W1-BOOK-14 | `BookingSeleniumTest` → `guestHistoryRedirectsToLogin` |
+| W1-BOOK-13 | `BookingSeleniumTest` → `guestHistoryRedirectsToLogin` |
 | W1-ADMIN-01 | `AdminAccessSeleniumTest` → `guestIsRedirectedFromAdminPages`, `regularUserIsRedirectedFromAdminPages` |
 | W1-ADMIN-02 | `AdminSeleniumTest` → `adminManagesCourt` (cần mật khẩu admin) |
 | W1-ADMIN-03 | `AdminSeleniumTest` → `adminApprovesPendingBooking` (cần mật khẩu admin) |
-| W1-ADMIN-04, W1-ADMIN-06 | `BookingSeleniumTest` → `userCancelsOwnBookingFromHistory` |
-| W1-ADMIN-07 | `AdminSeleniumTest` → `cancelledBookingCannotBeApproved` (cần mật khẩu admin) |
+| W1-ADMIN-04, W1-ADMIN-05 | `BookingSeleniumTest` → `userCancelsOwnBookingFromHistory` |
+| W1-ADMIN-06 | `AdminSeleniumTest` → `cancelledBookingCannotBeApproved` (cần mật khẩu admin) |
 
 ### Ghi nhận khi chạy
 

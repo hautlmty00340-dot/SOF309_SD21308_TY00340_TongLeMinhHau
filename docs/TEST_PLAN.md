@@ -35,4 +35,4 @@ Cổng thanh toán thật, SMS/email, phần cứng IoT, triển khai production
 
 - **Bắt đầu:** JDK/Maven/SQL Server sẵn sàng, DB đã migrate, cấu hình kết nối hợp lệ.
 - **Kết thúc:** ghi kết quả từng test case, lưu log lỗi và bằng chứng; chỉ đánh dấu đạt khi quan sát thực tế.
-- Các test case trong file `TEST_CASES.md` hiện ở trạng thái **Chưa chạy**.
+- Kết quả tự động gần nhất được ghi trong mục “Ghi nhận khi chạy” của `TEST_CASES.md`: 43/43 test đạt ngày 03/12/2026. Các ca thủ công hoặc chưa nằm trong lần chạy cần ghi trạng thái riêng; không coi “Chưa chạy” là đạt.
