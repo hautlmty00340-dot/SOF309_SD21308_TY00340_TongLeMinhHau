@@ -33,7 +33,7 @@ Mục lục:
 
 | ID | Tính năng | Tiền điều kiện | Thao tác | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|---|
-| W1-ENV-01 | Khởi động web | SQL Server đang chạy, `AuDB` đã tạo | Chạy `START_AU_BADMINTON.bat`, mở `http://localhost:8080/` | Trang chủ AU Badminton mở được, không báo lỗi | Đạt |
+| W1-ENV-01 | Khởi động web | SQL Server đang chạy, `AuDB` đã tạo | Chạy `START_AU_BADMINTON.bat`, mở `http://localhost:8080/` | Trang chủ AU Badminton mở được, không báo lỗi | Chưa có log theo ID |
 | W1-ENV-02 | Trang chủ hiển thị đầy đủ | Web đang chạy | Mở trang chủ | Có tiêu đề "Đặt Sân Cầu Lông"; giao diện có màu sắc, bố cục đầy đủ (file CSS và JavaScript tải được) | Đạt |
 | W1-ENV-03 | Số sân và nút xem sân | Web đang chạy, có sân trong hệ thống | Mở trang chủ, xem "… sân hoạt động", bấm "Xem Danh Sách Sân" | Hiện số sân bằng số sân trong trang Danh Sách Sân; bấm nút chuyển tới trang Danh Sách Sân | Đạt |
 
@@ -155,6 +155,47 @@ Cách chạy: bật web, rồi chạy `mvn test` (thêm `"-Dselenium.headless=fa
 | W1-ADMIN-06 | `AdminSeleniumTest` → `cancelledBookingCannotBeApproved` (cần mật khẩu admin) |
 
 ### Ghi nhận khi chạy
+
+#### Biên bản theo từng ID
+
+Kết quả Selenium bên dưới được tách từ lần chạy nhóm 43/43 ngày 03/12/2026 và đối chiếu với bảng ánh xạ lớp test ở trên. Log cũ chỉ lưu tổng số theo nhóm, không lưu kết quả thô riêng từng ID. W1-ENV-01 không có test Selenium ánh xạ và chưa có biên bản thủ công, nên để **Chưa có log theo ID** thay vì tự ghi là đã đạt.
+
+| Test ID | Người thực hiện | Kết quả mong đợi | Kết quả thực tế ghi nhận | Trạng thái | Bằng chứng / nguồn đối chiếu |
+|---|---|---|---|---|---|
+| W1-ENV-01 | Chưa ghi trong log cũ | Trang chủ mở được, không báo lỗi | Chưa có quan sát hoặc bằng chứng riêng theo ID | Chưa có log theo ID | Chưa lưu |
+| W1-ENV-02 | Claude (Selenium tự động) | Trang chủ hiện tiêu đề và giao diện đầy đủ | Tiêu đề chính hiển thị; test tương ứng đạt trong lần chạy nhóm | Đạt | `HomePageSeleniumTest.homePageOpensAndShowsMainHeading` |
+| W1-ENV-03 | Claude (Selenium tự động) | Số sân khớp danh sách; nút mở trang Danh Sách Sân | Số sân và điều hướng được kiểm tra đúng; test tương ứng đạt | Đạt | `HomePageSeleniumTest.homePageLoadsCourtCountAndLinksToCourts` |
+| W1-COURT-01 | Claude (Selenium tự động) | Danh sách có tên, loại, giá/giờ, nút đặt sân; không trùng tên | Các thông tin và nút đặt sân được kiểm tra đúng; test tương ứng đạt | Đạt | `CourtsSeleniumTest.courtListShowsNamePriceAndButton` |
+| W1-COURT-02 | Claude (Selenium tự động) | Mở đúng chi tiết sân đã chọn, tên và giá khớp | Trang chi tiết khớp sân đã chọn; test tương ứng đạt | Đạt | `CourtsSeleniumTest.clickingCourtOpensMatchingDetailPage` |
+| W1-AUTH-01 | Claude (Selenium tự động) | Đăng ký thành công, chuyển tới đăng nhập và dùng được tài khoản mới | Đăng ký và đăng nhập tài khoản mới thành công; test tương ứng đạt | Đạt | `SignupSeleniumTest.validSignupRedirectsToLogin` |
+| W1-AUTH-02 | Claude (Selenium tự động) | Form trống báo lỗi bắt buộc và không chuyển trang | Lỗi trường bắt buộc được hiển thị; test đăng ký và đăng nhập đạt | Đạt | `SignupSeleniumTest.emptyFormShowsFieldErrors`; `LoginSeleniumTest.emptyLoginShowsFieldErrors` |
+| W1-AUTH-03 | Claude (Selenium tự động) | Họ tên sai định dạng bị từ chối, không tạo tài khoản | Các giá trị biên được từ chối; test tham số hóa đạt | Đạt | `SignupSeleniumTest.invalidFullnameIsRejected` |
+| W1-AUTH-04 | Claude (Selenium tự động) | Mật khẩu ngắn và xác nhận không khớp bị từ chối | Lỗi mật khẩu được hiển thị; test tương ứng đạt | Đạt | `SignupSeleniumTest.shortPasswordAndMismatchAreRejected` |
+| W1-AUTH-05 | Claude (Selenium tự động) | SĐT sai định dạng bị từ chối | SĐT sai định dạng bị từ chối; test tương ứng đạt | Đạt | `SignupSeleniumTest.invalidVietnamesePhoneIsRejected` |
+| W1-AUTH-06 | Claude (Selenium tự động) | Tên đăng nhập trùng bị từ chối và báo xung đột | Tên đăng nhập trùng bị từ chối; test tương ứng đạt | Đạt | `SignupSeleniumTest.duplicateUsernameShowsConflictMessage` |
+| W1-AUTH-07 | Claude (Selenium tự động) | SĐT trùng bị từ chối | SĐT trùng bị từ chối; test tương ứng đạt | Đạt | `SignupSeleniumTest.duplicatePhoneShowsConflictMessage` |
+| W1-AUTH-08 | Claude (Selenium tự động) | Đăng nhập đúng chuyển về trang chủ, hiện thông tin tài khoản | Đăng nhập thành công và thông tin tài khoản hiển thị; test đạt | Đạt | `LoginSeleniumTest.validLoginShowsAccount` |
+| W1-AUTH-09 | Claude (Selenium tự động) | Sai mật khẩu/tên không tồn tại báo lỗi, không đăng nhập | Cả hai trường hợp đăng nhập sai báo lỗi; test đạt | Đạt | `LoginSeleniumTest.wrongPasswordShowsError`; `unknownUsernameShowsError` |
+| W1-AUTH-10 | Claude (Selenium tự động) | Đăng xuất kết thúc session và về trạng thái khách | Session kết thúc sau đăng xuất; test tương ứng đạt | Đạt | `LoginSeleniumTest.logoutFromAccountMenuEndsSession` |
+| W1-BOOK-01 | Claude (Selenium tự động) | Đặt sân hợp lệ thành công; lịch xuất hiện trong lịch sử | Đặt sân thành công và được thấy trong lịch sử; test tương ứng đạt | Đạt | `BookingSeleniumTest.userBooksCourtAndSeesItInHistory` |
+| W1-BOOK-02 | Claude (Selenium tự động) | Thiếu giờ bị chặn, không tạo lịch | Trình duyệt chặn gửi do trường giờ bắt buộc; test đạt | Đạt | `BookingValidationSeleniumTest.missingTimeIsRejected` |
+| W1-BOOK-03 | Claude (Selenium tự động) | Giờ kết thúc trước giờ bắt đầu và thời lượng 29 phút bị từ chối | Cả hai trường hợp không hợp lệ bị từ chối; test đạt | Đạt | `BookingValidationSeleniumTest.endBeforeStartIsRejected`; `durationOf29MinutesIsRejected` |
+| W1-BOOK-04 | Claude (Selenium tự động) | Thời lượng 30 phút và 12 giờ đặt thành công | Hai thời lượng biên hợp lệ được chấp nhận; test đạt | Đạt | `BookingValidationSeleniumTest.boundaryDurationsCanBeBooked` |
+| W1-BOOK-05 | Claude (Selenium tự động) | Ngày trong quá khứ bị từ chối | Ngày đã qua bị từ chối; test tương ứng đạt | Đạt | `BookingValidationSeleniumTest.pastDateIsRejected` |
+| W1-BOOK-06 | Claude (Selenium tự động) | Khung giờ ngoài 06:00–23:00 bị từ chối | Khung giờ ngoài giờ mở cửa bị từ chối; test đạt | Đạt | `BookingValidationSeleniumTest.outsideOpeningHoursIsRejected` |
+| W1-BOOK-07 | Claude (Selenium tự động) | ID sân không tồn tại bị từ chối | Sân không tồn tại bị từ chối; test tương ứng đạt | Đạt | `BookingValidationSeleniumTest.unknownCourtIsRejected` |
+| W1-BOOK-08 | Claude (Selenium tự động) | Đặt trùng sân/giờ/ngày bị từ chối | Lịch trùng bị chặn; test tương ứng đạt | Đạt | `BookingSeleniumTest.bookingSameSlotTwiceShowsConflict` |
+| W1-BOOK-09 | Claude (Selenium tự động) | Khung nối tiếp và khung của lịch đã hủy đặt được | Hai trường hợp đặt lại hợp lệ thành công; test đạt | Đạt | `BookingValidationSeleniumTest.adjacentSlotCanBeBooked`; `cancelledSlotCanBeBookedAgain` |
+| W1-BOOK-10 | Claude (Selenium tự động) | Admin không được đặt sân và được chuyển về trang quản trị | Tài khoản admin bị chặn khỏi luồng đặt sân; test đạt | Đạt | `AdminSeleniumTest.adminCannotBook` |
+| W1-BOOK-11 | Claude (Selenium tự động) | Khách chưa đăng nhập bị yêu cầu đăng nhập | Khách được chuyển tới đăng nhập; test tương ứng đạt | Đạt | `BookingSeleniumTest.guestCannotSubmitBooking` |
+| W1-BOOK-12 | Claude (Selenium tự động) | User B không thấy lịch của user A | Lịch sử chỉ hiển thị lịch của user hiện tại; test đạt | Đạt | `BookingSeleniumTest.historyShowsOnlyCurrentUsersBookings` |
+| W1-BOOK-13 | Claude (Selenium tự động) | Khách mở lịch sử bị yêu cầu đăng nhập | Khách được chuyển tới đăng nhập; test tương ứng đạt | Đạt | `BookingSeleniumTest.guestHistoryRedirectsToLogin` |
+| W1-ADMIN-01 | Claude (Selenium tự động) | Khách và user thường bị chặn khỏi trang admin | Cả khách và user thường bị chuyển khỏi trang admin; test đạt | Đạt | `AdminAccessSeleniumTest.guestIsRedirectedFromAdminPages`; `regularUserIsRedirectedFromAdminPages` |
+| W1-ADMIN-02 | Claude (Selenium tự động) | Admin thêm/sửa/xóa sân và cập nhật IoT thành công | Các thao tác quản lý sân được kiểm tra thành công; test đạt | Đạt | `AdminSeleniumTest.adminManagesCourt` |
+| W1-ADMIN-03 | Claude (Selenium tự động) | Admin xác nhận lịch; khách thấy trạng thái đã xác nhận | Lịch chuyển sang trạng thái đã xác nhận; test đạt | Đạt | `AdminSeleniumTest.adminApprovesPendingBooking` |
+| W1-ADMIN-04 | Claude (Selenium tự động) | Khách chỉ có thể hủy lịch của mình, không thể xác nhận | Giao diện khách không có thao tác xác nhận; test hủy lịch đạt | Đạt | `BookingSeleniumTest.userCancelsOwnBookingFromHistory` |
+| W1-ADMIN-05 | Claude (Selenium tự động) | Khách hủy lịch thành công, trạng thái chuyển sang ĐÃ HỦY | Lịch của khách được hủy; test đạt | Đạt | `BookingSeleniumTest.userCancelsOwnBookingFromHistory` |
+| W1-ADMIN-06 | Claude (Selenium tự động) | Admin không thể duyệt lại lịch đã hủy | Lịch đã hủy không thể xác nhận lại; test đạt | Đạt | `AdminSeleniumTest.cancelledBookingCannotBeApproved` |
 
 Chỉ ghi **Đạt** khi đã chạy và quan sát kết quả thực tế. Mỗi lần chạy được ghi riêng; lần bị ngắt không tính vào số test đạt hoặc không đạt.
 
