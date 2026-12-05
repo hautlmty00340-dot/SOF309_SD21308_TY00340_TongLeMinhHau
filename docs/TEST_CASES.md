@@ -156,8 +156,11 @@ Cách chạy: bật web, rồi chạy `mvn test` (thêm `"-Dselenium.headless=fa
 
 ### Ghi nhận khi chạy
 
-| Ngày chạy | Người chạy | Môi trường | Kết quả | Bằng chứng / ghi chú |
+Chỉ ghi **Đạt** khi đã chạy và quan sát kết quả thực tế. Mỗi lần chạy được ghi riêng; lần bị ngắt không tính vào số test đạt hoặc không đạt.
+
+| Ngày chạy | Lệnh / nhóm chạy | Môi trường | Kết quả | Bằng chứng / ghi chú |
 |---|---|---|---|---|
-| 02/12/2026 | Claude (Selenium tự động) | Chrome ẩn và có giao diện, Selenium 4.20, web local `127.0.0.1:8080` | Đạt: 26/26 test | `mvn test`; ảnh ở `target/selenium-screenshots/`; tài khoản `sel_...` đã hủy lịch và xóa sau khi chạy |
-| 03/12/2026 | Claude (Selenium tự động) | Chrome ẩn và có giao diện, web local `127.0.0.1:8080` | Đạt: 26/26 test ở cả hai chế độ | Chạy lại sau khi viết lại test case theo giao diện (bỏ kiểm tra API); thêm W1-ENV-03 và W1-ADMIN-04 |
-| 03/12/2026 | Claude (Selenium tự động) | Chrome ẩn, web local `127.0.0.1:8080`, tài khoản admin truyền qua `-Dau.adminPassword` | Đạt: 43/43 test (chạy theo từng nhóm: Signup + BookingValidation 18/18, Admin 4/4, các nhóm còn lại 21/21) | Thêm test cho các ca trước đây Chưa chạy. W1-BOOK-02: trình duyệt chặn vì ô giờ là ô bắt buộc (cập nhật kết quả mong đợi). Lần chạy gộp tất cả bị ngắt giữa chừng do web dừng (ERR_CONNECTION_REFUSED), không phải lỗi test |
+| 02/12/2026 | `mvn test` (Selenium) | Chrome ẩn và có giao diện, Selenium 4.20, web local `127.0.0.1:8080` | Đạt: 26/26 test | Ảnh kiểm thử tại `target/selenium-screenshots/`; tài khoản `sel_...` và lịch test đã được dọn sau khi chạy. |
+| 03/12/2026 | Chạy Selenium ở cả chế độ Chrome ẩn và có giao diện | Web local `127.0.0.1:8080` | Đạt: 26/26 test ở mỗi chế độ | Chạy lại sau khi chuyển test case sang thao tác trên giao diện; bổ sung W1-ENV-03 và W1-ADMIN-04. |
+| 03/12/2026 | Chạy theo nhóm: Signup + BookingValidation; Admin; các nhóm còn lại | Chrome ẩn, web local `127.0.0.1:8080`; mật khẩu admin truyền qua `-Dau.adminPassword` | Đạt: 43/43 test (18 + 4 + 21) | Bổ sung các ca trước đây chưa chạy. W1-BOOK-02 được cập nhật theo hành vi ô giờ bắt buộc của trình duyệt. Mật khẩu không ghi vào tài liệu. |
+| 03/12/2026 | Lần chạy gộp toàn bộ test | Web local `127.0.0.1:8080` | Bị gián đoạn; không tính là pass hoặc fail | Web dừng giữa lượt chạy, gây `ERR_CONNECTION_REFUSED`. Kết quả 43/43 ở dòng trên là lần chạy lại theo nhóm sau đó. |
