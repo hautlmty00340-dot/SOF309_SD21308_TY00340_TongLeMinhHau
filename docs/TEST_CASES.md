@@ -44,7 +44,7 @@ Mục lục:
 
 | Test ID | Người thực hiện | Kết quả thực tế | Trạng thái |
 |---|---|---|---|
-| W1-ENV-01 | Người dùng |  | Chưa chạy |
+| W1-ENV-01 | Người dùng | Hiện thông báo đăng nhập thành công rồi chuyển sang đăng nhâp | Đã chạy xong |
 | W1-ENV-02 | Người dùng |  | Chưa chạy |
 | W1-ENV-03 | Người dùng |  | Chưa chạy |
 
