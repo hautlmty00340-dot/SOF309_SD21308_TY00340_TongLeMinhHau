@@ -44,9 +44,9 @@ Mục lục:
 
 | Test ID | Người thực hiện | Kết quả thực tế | Trạng thái |
 |---|---|---|---|
-| W1-ENV-01 | Người dùng | Hiện thông báo đăng nhập thành công rồi chuyển sang đăng nhâp | Đã chạy xong |
-| W1-ENV-02 | Người dùng |  | Chưa chạy |
-| W1-ENV-03 | Người dùng |  | Chưa chạy |
+| W1-ENV-01 | Hậu | trang chủ mở được, không báo lỗi | Đã chạy xong |
+| W1-ENV-02 | Hậu | trang chủ có tiêu đề và giao diện được định dạng đầy đủ; CSS và JavaScript tải được | Đã chạy xong |
+| W1-ENV-03 | Hậu | số sân trên trang chủ bằng số sân trong danh sách, và nút mở đúng trang danh sách | Đã chạy xong |
 
 ---
 
@@ -68,8 +68,8 @@ Mục lục:
 
 | Test ID | Người thực hiện | Kết quả thực tế | Trạng thái |
 |---|---|---|---|
-| W1-COURT-01 | Người dùng |  | Chưa chạy |
-| W1-COURT-02 | Người dùng |  | Chưa chạy |
+| W1-COURT-01 | Hậu | mỗi sân hiển thị đủ các thông tin và nút nêu trên, tên sân không trùng nhau | Đã chạy xong |
+| W1-COURT-02 | Hậu | cmở trang chi tiết của đúng sân đã chọn, với tên sân và giá/giờ khớp với thẻ | Đã chạy xong |
 
 ---
 
@@ -99,16 +99,16 @@ Mục lục:
 
 | Test ID | Người thực hiện | Kết quả thực tế | Trạng thái |
 |---|---|---|---|
-| W1-AUTH-01 | Người dùng |  | Chưa chạy |
-| W1-AUTH-02 | Người dùng |  | Chưa chạy |
-| W1-AUTH-03 | Người dùng |  | Chưa chạy |
-| W1-AUTH-04 | Người dùng |  | Chưa chạy |
-| W1-AUTH-05 | Người dùng |  | Chưa chạy |
-| W1-AUTH-06 | Người dùng |  | Chưa chạy |
-| W1-AUTH-07 | Người dùng |  | Chưa chạy |
-| W1-AUTH-08 | Người dùng |  | Chưa chạy |
-| W1-AUTH-09 | Người dùng |  | Chưa chạy |
-| W1-AUTH-10 | Người dùng |  | Chưa chạy |
+| W1-AUTH-01 | Hậu | hiện “Đăng ký thành công”, tự chuyển đến trang Đăng nhập, rồi đăng nhập được bằng tài khoản mới | Đã chạy xong |
+| W1-AUTH-02 | Hậu | có thông báo lỗi màu đỏ dưới từng ô bắt buộc và biểu mẫu không chuyển sang trang khác | Đã chạy xong |
+| W1-AUTH-03 | Hậu | hiện thông báo “Thông tin không hợp lệ” và không tạo tài khoản. | Đã chạy xong |
+| W1-AUTH-04 | Hậu | có cả hai thông báo “Mật khẩu cần ít nhất 8 ký tự” và “Mật khẩu không khớp”; không tạo tài khoản | Đã chạy xong |
+| W1-AUTH-05 | Hậu | hiện “SĐT Việt Nam không hợp lệ” và không tạo tài khoản | Đã chạy xong |
+| W1-AUTH-06 | Hậu | hiện thông báo “Tên đăng nhập hoặc số điện thoại đã được sử dụng” và vẫn ở trang Đăng ký; đăng ký mới không thành công | Đã chạy xong |
+| W1-AUTH-07 | Hậu | trang báo số điện thoại đã được sử dụng và không tạo tài khoản mới. | Đã chạy xong |
+| W1-AUTH-08 | Hậu | được chuyển về trang chủ; avatar hiển thị chữ cái đầu của họ tên và menu tài khoản hiển thị tên đăng nhập | Đã chạy xong |
+| W1-AUTH-09 | Hậu | hiện “Sai tài khoản hoặc mật khẩu”, vẫn ở trang Đăng nhập và chưa đăng nhập vào tài khoản | Đã chạy xong |
+| W1-AUTH-10 | Hậu | sau khi đăng xuất, trang chủ ở trạng thái khách; mở Lịch Đặt Sân sẽ yêu cầu đăng nhập | Đã chạy xong |
 
 ---
 
@@ -141,19 +141,19 @@ Mục lục:
 
 | Test ID | Người thực hiện | Kết quả thực tế | Trạng thái |
 |---|---|---|---|
-| W1-BOOK-01 | Người dùng |  | Chưa chạy |
-| W1-BOOK-02 | Người dùng |  | Chưa chạy |
-| W1-BOOK-03 | Người dùng |  | Chưa chạy |
-| W1-BOOK-04 | Người dùng |  | Chưa chạy |
-| W1-BOOK-05 | Người dùng |  | Chưa chạy |
-| W1-BOOK-06 | Người dùng |  | Chưa chạy |
-| W1-BOOK-07 | Người dùng |  | Chưa chạy |
-| W1-BOOK-08 | Người dùng |  | Chưa chạy |
-| W1-BOOK-09 | Người dùng |  | Chưa chạy |
-| W1-BOOK-10 | Người dùng |  | Chưa chạy |
-| W1-BOOK-11 | Người dùng |  | Chưa chạy |
-| W1-BOOK-12 | Người dùng |  | Chưa chạy |
-| W1-BOOK-13 | Người dùng |  | Chưa chạy |
+| W1-BOOK-01 | Hậu | thông tin người đặt và số điện thoại tự điền; tổng tiền bằng giá/giờ × 1,5; hiện “Đặt Sân Thành Công!” kèm mã #BK-00112; lịch mới xuất hiện trong Lịch Đặt Sân. | Đã chạy xong |
+| W1-BOOK-02 | Hậu | trình duyệt chặn gửi biểu mẫu và nhắc điền ô Giờ Bắt Đầu; không tạo lịch đặt sân | Đã chạy xong |
+| W1-BOOK-03 | Hậu | hiện cảnh báo thời lượng phải từ 30 phút trở lên; không tạo lịch | Đã chạy xong |
+| W1-BOOK-04 | Hậu | Cả hai lượt đặt đều thành công | Đã chạy xong |
+| W1-BOOK-05 | Hậu | Ứng dụng cảnh báo phải chọn khung giờ trong tương lai và không tạo lịch đặt sân | Đã chạy xong |
+| W1-BOOK-06 | Hậu | Hiện cảnh báo “Sân hoạt động từ 06:00 đến 23:00” và không tạo lịch đặt sân | Đã chạy xong |
+| W1-BOOK-07 | Hậu | Hiện cảnh báo “Sân không tồn tại” và không tạo lịch đặt sân | Đã chạy xong |
+| W1-BOOK-08 | Hậu | Lượt thứ hai bị từ chối với cảnh báo “Sân đã có lịch trong khung giờ này” | Đã chạy xong |
+| W1-BOOK-09 | Hậu | Cả hai lượt đặt đều thành công: khung nối tiếp được chấp nhận và khung đã hủy có thể đặt lại | Đã chạy xong |
+| W1-BOOK-10 | Hậu | Ứng dụng cảnh báo phải dùng tài khoản khách hàng để đặt sân và chuyển bạn về trang quản trị | Đã chạy xong |
+| W1-BOOK-11 | Hậu | Ứng dụng báo cần đăng nhập rồi chuyển đến trang Đăng Nhập | Đã chạy xong |
+| W1-BOOK-12 | Hậu | Lịch của B trống, hiển thị 0 lịch; B không nhìn thấy lịch của A | Đã chạy xong |
+| W1-BOOK-13 | Hậu | Ứng dụng báo “Vui lòng đăng nhập để xem lịch sử đặt sân!” rồi chuyển bạn đến trang Đăng Nhập | Đã chạy xong |
 
 ---
 
@@ -176,12 +176,12 @@ Mục lục:
 
 | Test ID | Người thực hiện | Kết quả thực tế | Trạng thái |
 |---|---|---|---|
-| W1-ADMIN-01 | Người dùng |  | Chưa chạy |
-| W1-ADMIN-02 | Người dùng |  | Chưa chạy |
-| W1-ADMIN-03 | Người dùng |  | Chưa chạy |
-| W1-ADMIN-04 | Người dùng |  | Chưa chạy |
-| W1-ADMIN-05 | Người dùng |  | Chưa chạy |
-| W1-ADMIN-06 | Người dùng |  | Chưa chạy |
+| W1-ADMIN-01 | Hậu | Mỗi đường dẫn đều chuyển đến trang Đăng Nhập; không thấy nội dung quản trị | Đã chạy xong |
+| W1-ADMIN-02 | Hậu | Thêm, sửa giá, đổi trạng thái đèn và xóa đều báo thành công; danh sách sân phản ánh đúng từng thay đổi | Đã chạy xong |
+| W1-ADMIN-03 | Hậu | Lịch chuyển sang trạng thái Đã xác nhận ở trang quản trị; khách hàng thấy trạng thái XÁC NHẬN trong Lịch Đặt Sân. | Đã chạy xong |
+| W1-ADMIN-04 | Hậu | Lịch có nút Hủy, nhưng không có nút Xác nhận. | Đã chạy xong |
+| W1-ADMIN-05 | Hậu | Hiện thông báo “Đã hủy lịch thành công”; lịch chuyển sang trạng thái ĐÃ HỦY và số trong ô Đã Hủy tăng thêm 1 | Đã chạy xong |
+| W1-ADMIN-06 | Hậu | Lịch vẫn ở trạng thái Đã Hủy và không có nút Duyệt/Xác nhận hoặc Hủy cho lịch đó. | Đã chạy xong |
 
 ---
 
