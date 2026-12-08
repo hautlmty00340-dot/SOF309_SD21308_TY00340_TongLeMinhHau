@@ -6,28 +6,11 @@
     </listeners>
 
     <!-- Chay: mvn test -Pui-smoke -Dgroups=smoke (can Chrome + app AU Badminton + SQL Server dang chay) -->
-    <test name="SmokeTests">
-        <groups>
-            <run>
-                <include name="smoke"/>
-            </run>
-        </groups>
+    <test name="UiTests">
         <classes>
             <class name="com.aubadminton.ui.tests.LoginTest"/>
             <class name="com.aubadminton.ui.tests.CrudTest"/>
             <class name="com.aubadminton.ui.tests.CourtBrowsingTest"/>
-        </classes>
-    </test>
-
-    <!-- Chay day du ca ca smoke va regression: mvn test -Pui-smoke -->
-    <test name="RegressionTests">
-        <groups>
-            <run>
-                <include name="regression"/>
-            </run>
-        </groups>
-        <classes>
-            <class name="com.aubadminton.ui.tests.CrudTest"/>
         </classes>
     </test>
 </suite>

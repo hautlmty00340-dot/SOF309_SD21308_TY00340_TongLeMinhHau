@@ -45,6 +45,8 @@ public class CourtDetailPage {
                 "arguments[0].value = arguments[1]; arguments[0].dispatchEvent(new Event('change'));",
                 dateField, futureDate);
         wait.until(ExpectedConditions.elementToBeClickable(quickSlot0600)).click();
+        WebElement submit = wait.until(ExpectedConditions.visibilityOfElementLocated(submitButton));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", submit);
         wait.until(ExpectedConditions.elementToBeClickable(submitButton)).click();
     }
 
