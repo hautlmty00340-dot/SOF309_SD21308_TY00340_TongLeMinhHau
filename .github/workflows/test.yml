@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Job goc Tuan 2: chi chay 45 Unit Test JUnit5 cho Controller (mock JdbcTemplate,
+  # Job goc Tuan 2: chi chay JUnit5 cho Controller (mock JdbcTemplate,
   # khong can SQL Server/Chrome). Giu nguyen de pipeline nay luon nhanh va on dinh.
   test:
     runs-on: ubuntu-latest

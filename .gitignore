@@ -28,6 +28,7 @@ screenshots/*.png
 # Private / Lecturer materials (Không đưa lên Git của SV)
 *.pdf
 *.docx
+!BAO_CAO_DU_AN.docx
 *.pptx
 *.xlsx
 Note.md

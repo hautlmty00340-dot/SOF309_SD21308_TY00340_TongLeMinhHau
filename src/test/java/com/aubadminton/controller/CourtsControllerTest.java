@@ -46,6 +46,20 @@ class CourtsControllerTest {
         return request;
     }
 
+    private MockHttpServletRequest userRequest() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("user_id", 10);
+        session.setAttribute("role", "user");
+        request.setSession(session);
+        return request;
+    }
+
+    private Map<String, Object> courtBody() {
+        return Map.of("name", "Sân mới", "court_type", "Standard", "price_per_hour", "150000",
+                "iot_light_status", 1);
+    }
+
     @Test
     @Timeout(value = 2, unit = TimeUnit.SECONDS)
     @DisplayName("W1-COURT-01: Danh sách sân trả về đúng dữ liệu mock")
@@ -128,5 +142,89 @@ class CourtsControllerTest {
         ResponseEntity<Map<String, Object>> response = controller.updateIot(
                 1, Map.of("iot_light_status", iotStatus), adminRequest());
         assertEquals(expectedStatus, response.getStatusCode().value());
+    }
+
+    @Test
+    @DisplayName("Admin cập nhật sân hợp lệ -> 200")
+    void testAdminCanUpdateCourt() {
+        when(db.update(startsWith("UPDATE courts SET name="), any(Object[].class))).thenReturn(1);
+
+        ResponseEntity<Map<String, Object>> response = controller.updateCourt(1, courtBody(), adminRequest());
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(db).update(startsWith("UPDATE courts SET name="), any(Object[].class));
+    }
+
+    @Test
+    @DisplayName("User thường không được cập nhật sân -> 403")
+    void testRegularUserCannotUpdateCourt() {
+        ResponseEntity<Map<String, Object>> response = controller.updateCourt(1, courtBody(), userRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verify(db, never()).update(anyString(), any(Object[].class));
+    }
+
+    @Test
+    @DisplayName("Admin xóa sân chưa có lịch sử booking -> 200")
+    void testAdminCanDeleteUnusedCourt() {
+        when(db.queryForObject(contains("status IN ('PENDING','CONFIRMED')"), eq(Integer.class), eq(1)))
+                .thenReturn(0);
+        when(db.queryForObject(contains("SELECT COUNT(*) FROM bookings WHERE court_id = ?"), eq(Integer.class), eq(1)))
+                .thenReturn(0);
+        when(db.update(contains("DELETE FROM courts WHERE court_id = ?"), eq(1))).thenReturn(1);
+
+        ResponseEntity<Map<String, Object>> response = controller.deleteCourt(1, adminRequest());
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(db).update(contains("DELETE FROM courts WHERE court_id = ?"), eq(1));
+    }
+
+    @Test
+    @DisplayName("Không xóa sân còn booking đang chờ hoặc đã xác nhận -> 400")
+    void testCannotDeleteCourtWithActiveBookings() {
+        when(db.queryForObject(contains("status IN ('PENDING','CONFIRMED')"), eq(Integer.class), eq(1)))
+                .thenReturn(1);
+
+        ResponseEntity<Map<String, Object>> response = controller.deleteCourt(1, adminRequest());
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        verify(db, never()).update(anyString(), any(Object[].class));
+    }
+
+    @Test
+    @DisplayName("Không xóa sân có booking lịch sử đã hủy -> 409")
+    void testCannotDeleteCourtWithBookingHistory() {
+        when(db.queryForObject(contains("status IN ('PENDING','CONFIRMED')"), eq(Integer.class), eq(1)))
+                .thenReturn(0);
+        when(db.queryForObject(contains("SELECT COUNT(*) FROM bookings WHERE court_id = ?"), eq(Integer.class), eq(1)))
+                .thenReturn(2);
+
+        ResponseEntity<Map<String, Object>> response = controller.deleteCourt(1, adminRequest());
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        verify(db, never()).update(anyString(), any(Object[].class));
+    }
+
+    @Test
+    @DisplayName("Admin xóa sân không tồn tại -> 404")
+    void testDeleteCourtNotFound() {
+        when(db.queryForObject(contains("status IN ('PENDING','CONFIRMED')"), eq(Integer.class), eq(999)))
+                .thenReturn(0);
+        when(db.queryForObject(contains("SELECT COUNT(*) FROM bookings WHERE court_id = ?"), eq(Integer.class), eq(999)))
+                .thenReturn(0);
+        when(db.update(contains("DELETE FROM courts WHERE court_id = ?"), eq(999))).thenReturn(0);
+
+        ResponseEntity<Map<String, Object>> response = controller.deleteCourt(999, adminRequest());
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("User thường không được xóa sân -> 403")
+    void testRegularUserCannotDeleteCourt() {
+        ResponseEntity<Map<String, Object>> response = controller.deleteCourt(1, userRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verify(db, never()).update(anyString(), any(Object[].class));
     }
 }

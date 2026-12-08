@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="AuBadmintonTestNGApiSuite" verbose="1">
+    <test name="ControllerChecks">
+        <classes>
+            <class name="com.aubadminton.controller.ControllerTestNG"/>
+        </classes>
+    </test>
+</suite>

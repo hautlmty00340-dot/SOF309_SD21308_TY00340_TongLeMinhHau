@@ -37,3 +37,28 @@ Cấu hình mặc định đọc `DB_URL`, `DB_USER`, `DB_PASSWORD`; xem [`appli
 - `GET /api/health`, `GET /api/version`: kiểm tra backend.
 
 Các trang quản trị và API có phân quyền theo session. Mô tả nghiệp vụ ở [`docs/SPECIFICATIONS.md`](docs/SPECIFICATIONS.md); kế hoạch và ca kiểm thử ở [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md), [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
+
+## Chạy kiểm thử tự động
+
+Các lệnh dưới đây chạy từ thư mục gốc repository:
+
+```powershell
+# JUnit 5 controller tests; dùng mock, không cần SQL Server đang chạy
+mvn test
+
+# TestNG controller tests; dùng mock, không cần SQL Server hoặc Chrome
+mvn test -Ptestng
+mvn test -Ptestng -Dgroups=smoke
+```
+
+UI suite dùng Selenium và cần AU Badminton đang chạy tại `http://localhost:8080/`, SQL Server với **database kiểm thử riêng**, và Chrome:
+
+```powershell
+# Chỉ nhóm smoke
+mvn test -Pui-smoke -Dgroups=smoke
+
+# Smoke và regression
+mvn test -Pui-smoke
+```
+
+`CrudTest` tạo tài khoản và booking; hãy dùng DB test riêng và dọn dữ liệu sau lần chạy. Surefire lưu report ở `target/surefire-reports/`; listener lưu ảnh lỗi ở `screenshots/`. Hướng dẫn và trạng thái từng bộ nằm trong [`docs/TEST_CASES.md`](docs/TEST_CASES.md).

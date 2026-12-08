@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockMultipartFile;
+import org.mockito.ArgumentCaptor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -79,6 +81,18 @@ class BookingsControllerTest {
         body.put("end_time", end);
         body.put("payment_method", "CASH");
         return body;
+    }
+
+    private Map<String, Object> bookingRow(String customerPhone, String status) {
+        Map<String, Object> booking = new HashMap<>();
+        booking.put("booking_id", 1);
+        booking.put("court_id", 1);
+        booking.put("customer_phone", customerPhone);
+        booking.put("status", status);
+        booking.put("date", java.sql.Date.valueOf(LocalDate.now().plusDays(2)));
+        booking.put("start_time", java.sql.Time.valueOf("10:00:00"));
+        booking.put("admin_notes", "Ghi chú nội bộ");
+        return booking;
     }
 
     @Test
@@ -150,6 +164,155 @@ class BookingsControllerTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertEquals(Boolean.FALSE, response.getBody().get("success"));
         assertNotNull(response.getBody().get("message"));
+    }
+
+    @ParameterizedTest(name = "Khung {0}-{1} -> {2}")
+    @DisplayName("Đặt sân chấp nhận đúng biên thời lượng và giờ mở cửa")
+    @CsvSource({
+            "06:00, 06:30, 201", // đúng giờ mở cửa và thời lượng tối thiểu 30 phút
+            "11:00, 23:00, 201"  // đúng thời lượng tối đa 12 giờ và giờ đóng cửa
+    })
+    void testCreateBookingAcceptsValidTimeBoundaries(String start, String end, int expectedStatus) {
+        ResponseEntity<Map<String, Object>> response = controller.createBooking(
+                bookingBody("1", FUTURE_DATE, start, end), userRequest());
+
+        assertEquals(expectedStatus, response.getStatusCode().value());
+    }
+
+    @ParameterizedTest(name = "Khung {0}-{1} bị từ chối")
+    @DisplayName("Đặt sân từ chối giờ nằm ngoài giờ hoạt động")
+    @CsvSource({
+            "05:59, 06:29",
+            "22:30, 23:01"
+    })
+    void testCreateBookingRejectsOutsideOpeningHours(String start, String end) {
+        ResponseEntity<Map<String, Object>> response = controller.createBooking(
+                bookingBody("1", FUTURE_DATE, start, end), userRequest());
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("Tham số phone của user không thể đổi phạm vi lịch trả về")
+    void testRegularUserBookingListUsesSessionPhone() {
+        when(db.queryForList(anyString(), any(Object[].class))).thenReturn(List.of());
+        ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<Object[]> parameters = ArgumentCaptor.forClass(Object[].class);
+
+        ResponseEntity<Map<String, Object>> response = controller.getBookings(
+                "0123456789", null, null, null, userRequest());
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(db).queryForList(sql.capture(), parameters.capture());
+        assertTrue(sql.getValue().contains("b.customer_phone=?"));
+        assertArrayEquals(new Object[]{"0987654321"}, parameters.getValue());
+    }
+
+    @Test
+    @DisplayName("Khách chỉ xem được chi tiết booking của chính mình")
+    void testGetBookingDetailDeniesAnotherUsersBooking() {
+        when(db.queryForList(anyString(), eq(1))).thenReturn(List.of(bookingRow("0123456789", "PENDING")));
+
+        ResponseEntity<Map<String, Object>> response = controller.getBookingDetail(1, userRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("Khách xem được booking của mình nhưng không thấy ghi chú admin")
+    void testGetBookingDetailHidesAdminNotesFromCustomer() {
+        when(db.queryForList(anyString(), eq(1))).thenReturn(List.of(bookingRow("0987654321", "PENDING")));
+
+        ResponseEntity<Map<String, Object>> response = controller.getBookingDetail(1, userRequest());
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        @SuppressWarnings("unchecked")
+        Map<String, Object> booking = (Map<String, Object>) response.getBody().get("data");
+        assertFalse(booking.containsKey("admin_notes"));
+    }
+
+    @Test
+    @DisplayName("Khách không thể hủy booking thuộc người khác")
+    void testCustomerCannotCancelAnotherUsersBooking() {
+        when(db.queryForList(anyString(), eq(1))).thenReturn(List.of(bookingRow("0123456789", "PENDING")));
+
+        ResponseEntity<Map<String, Object>> response = controller.updateStatus(
+                1, Map.of("status", "CANCELLED"), userRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verify(db, never()).update(anyString(), eq("CANCELLED"), eq(1), eq("PENDING"));
+    }
+
+    @Test
+    @DisplayName("Khách được hủy booking tương lai của mình")
+    void testCustomerCanCancelOwnFutureBooking() {
+        when(db.queryForList(anyString(), eq(1))).thenReturn(List.of(bookingRow("0987654321", "PENDING")));
+        when(db.update(anyString(), eq("CANCELLED"), eq(1), eq("PENDING"))).thenReturn(1);
+
+        ResponseEntity<Map<String, Object>> response = controller.updateStatus(
+                1, Map.of("status", "CANCELLED"), userRequest());
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("Khách không thể hủy booking đã bắt đầu -> 409")
+    void testCustomerCannotCancelStartedBooking() {
+        Map<String, Object> booking = bookingRow("0987654321", "CONFIRMED");
+        booking.put("date", java.sql.Date.valueOf(LocalDate.now().minusDays(1)));
+        when(db.queryForList(anyString(), eq(1))).thenReturn(List.of(booking));
+
+        ResponseEntity<Map<String, Object>> response = controller.updateStatus(
+                1, Map.of("status", "CANCELLED"), userRequest());
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        verify(db, never()).update(anyString(), eq("CANCELLED"), eq(1), eq("CONFIRMED"));
+    }
+
+    @Test
+    @DisplayName("Không thể tải ảnh cọc lên booking của người khác")
+    void testCustomerCannotUploadDepositImageForAnotherUser() {
+        when(db.queryForList(anyString(), eq(1))).thenReturn(List.of(bookingRow("0123456789", "PENDING")));
+        MockMultipartFile file = new MockMultipartFile("file", "proof.png", "image/png", new byte[]{1, 2, 3});
+
+        ResponseEntity<Map<String, Object>> response = controller.uploadDepositImage(1, file, userRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verify(db, never()).update(anyString(), any(Object[].class));
+    }
+
+    @Test
+    @DisplayName("Ảnh cọc có chữ ký tệp không hợp lệ bị từ chối")
+    void testDepositImageRejectsInvalidFileSignature() {
+        when(db.queryForList(anyString(), eq(1))).thenReturn(List.of(bookingRow("0987654321", "PENDING")));
+        MockMultipartFile file = new MockMultipartFile("file", "proof.png", "image/png",
+                "not an image".getBytes());
+
+        ResponseEntity<Map<String, Object>> response = controller.uploadDepositImage(1, file, userRequest());
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        verify(db, never()).update(anyString(), any(Object[].class));
+    }
+
+    @Test
+    @DisplayName("User thường không được ghi chú nội bộ booking")
+    void testRegularUserCannotUpdateAdminNotes() {
+        ResponseEntity<Map<String, Object>> response = controller.updateNotes(
+                1, Map.of("admin_notes", "private note"), userRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verify(db, never()).update(anyString(), any(Object[].class));
+    }
+
+    @Test
+    @DisplayName("Admin lưu ghi chú booking hợp lệ -> 200")
+    void testAdminCanUpdateBookingNotes() {
+        when(db.update(anyString(), eq("Đã gọi khách"), eq(1))).thenReturn(1);
+
+        ResponseEntity<Map<String, Object>> response = controller.updateNotes(
+                1, Map.of("admin_notes", "Đã gọi khách"), adminRequest());
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
     @Test

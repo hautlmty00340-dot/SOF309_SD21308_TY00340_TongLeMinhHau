@@ -15,6 +15,7 @@
         <classes>
             <class name="com.aubadminton.ui.tests.LoginTest"/>
             <class name="com.aubadminton.ui.tests.CrudTest"/>
+            <class name="com.aubadminton.ui.tests.CourtBrowsingTest"/>
         </classes>
     </test>
 

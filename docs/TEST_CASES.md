@@ -190,8 +190,47 @@ Mục lục:
 Selenium là phần kiểm thử tự động riêng, không dùng làm biên bản chạy thủ công ở các mục 1–5.
 
 - Code: `src/test/java/com/aubadminton/ui/`
-- Bật ứng dụng tại `http://localhost:8080/`, sau đó chạy `mvn test`.
-- Thêm `-Dselenium.headless=false` nếu muốn xem Chrome tự thao tác.
-- Ảnh Selenium được lưu ở `target/selenium-screenshots/`.
+- Lệnh `mvn test` mặc định chỉ chạy JUnit Controller Test; cấu hình Maven loại Selenium/TestNG khỏi lần chạy này.
+- Để chạy smoke UI, bật ứng dụng tại `http://localhost:8080/` cùng SQL Server và Chrome, sau đó chạy `mvn test -Pui-smoke -Dgroups=smoke`.
+- Để chạy cả smoke và regression, chạy `mvn test -Pui-smoke`.
+- TestListener lưu ảnh khi test UI thất bại trong thư mục `screenshots/` ở gốc repository.
 
 Kết quả người dùng tự chạy được ghi trong bảng **Ghi nhận chạy của người dùng** ngay dưới từng nhóm test case.
+
+---
+
+## 7. Ma trận kiểm thử tự động theo framework
+
+Các ca dưới đây kiểm thử logic REST controller bằng mock hoặc thao tác giao diện; chúng không gọi SQL Server thật trong suite JUnit/TestNG controller.
+
+### TestNG controller — 8 ca
+
+Chạy bằng `mvn test -Ptestng`; nhóm smoke chạy bằng `mvn test -Ptestng -Dgroups=smoke`. Lần xác minh 08/12/2026: 8/8 toàn bộ, 4/4 smoke.
+
+| ID | Ca kiểm thử | Nhóm | Kết quả lần chạy 08/12/2026 |
+|---|---|---|---|
+| TNG-01 | Health báo DB sẵn sàng | smoke | Đạt |
+| TNG-02 | Health báo lỗi khi DB lỗi | regression | Đạt |
+| TNG-03 | Từ chối username đăng ký ngắn hơn giới hạn | regression | Đạt |
+| TNG-04 | Từ chối đăng nhập thiếu username | smoke | Đạt |
+| TNG-05 | Từ chối cập nhật hồ sơ khi chưa đăng nhập | smoke | Đạt |
+| TNG-06 | Danh sách sân công khai trả thành công | smoke | Đạt |
+| TNG-07 | Sân không tồn tại trả 404 | regression | Đạt |
+| TNG-08 | Từ chối xem lịch khi session không có số điện thoại | regression | Đạt |
+
+### Selenium UI — 8 ca trong mã nguồn
+
+Suite dùng TestNG làm test runner và Selenium WebDriver để thao tác trình duyệt. Chạy bằng `mvn test -Pui-smoke -Dgroups=smoke`; cần ứng dụng đang chạy, SQL Server với dữ liệu kiểm thử riêng và Chrome. Lần xác minh 08/12/2026 chưa chạy UI suite.
+
+| ID | Ca kiểm thử | Nhóm |
+|---|---|---|
+| SEL-01 | Đăng ký và đăng nhập thành công | smoke |
+| SEL-02 | Đăng nhập sai mật khẩu | smoke |
+| SEL-03 | Đăng nhập bằng username không tồn tại | smoke |
+| SEL-04 | Tạo tài khoản dùng cho luồng đặt sân | regression |
+| SEL-05 | Đăng nhập tài khoản đặt sân | regression |
+| SEL-06 | Đặt sân và xác nhận modal thành công | smoke, regression |
+| SEL-07 | Danh sách sân hiển thị ít nhất một sân | smoke |
+| SEL-08 | Chọn sân mở trang chi tiết | smoke |
+
+`CrudTest` tạo tài khoản và booking mới trong DB; dùng DB test riêng và dọn dữ liệu sau mỗi lần chạy.

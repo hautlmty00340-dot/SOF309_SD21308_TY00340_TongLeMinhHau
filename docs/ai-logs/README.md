@@ -8,6 +8,7 @@ Lưu nhật ký AI theo từng giai đoạn của ứng dụng AU Badminton:
 * `04_debug_logs_ai.md`: nhật ký phân tích lỗi — vì sao chưa chạy được Selenium thật trong phiên dựng khung, và lỗi JUnit còn tồn đọng từ Tuần 2.
 * `05_github_actions_ai.md`: cấu hình CI/CD hai job (Unit Test + Selenium smoke headless với SQL Server thật) ở Tuần 5, **chưa chạy thật trên GitHub Actions**.
 * `06_code_review_ai.md`: code review và tối ưu.
+* `07_test_review_report.md`: đối chiếu repo mẫu, bổ sung TestNG controller và Selenium duyệt sân, xác minh hai bộ test mock và cập nhật báo cáo.
 
 Các bản nháp test và nhật ký JUnit cũ của ShopPulse được lưu trong `docs/legacy-shop-pulse-tests/` để tham khảo; chúng không thuộc bộ test đang chạy của AU Badminton.
 
