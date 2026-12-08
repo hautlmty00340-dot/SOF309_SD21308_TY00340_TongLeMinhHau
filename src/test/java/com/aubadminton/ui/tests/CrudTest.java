@@ -40,10 +40,11 @@ public class CrudTest extends BaseUiTest {
     @Test(groups = "regression", dependsOnMethods = "testRegisterAccountForBooking",
             description = "Dang nhap bang tai khoan vua tao")
     public void testLoginWithBookingAccount() {
-        new LoginPage(driver).open(BASE_URL).login(bookingUsername, bookingPassword);
+        LoginPage loginPage = new LoginPage(driver).open(BASE_URL);
+        loginPage.login(bookingUsername, bookingPassword);
 
         Assert.assertTrue(driver.getCurrentUrl().endsWith("index.html"),
-                "Dang nhap phai chuyen ve index.html");
+                "Dang nhap phai chuyen ve index.html; loi UI: " + loginPage.globalErrorText());
     }
 
     @Test(groups = {"smoke", "regression"}, dependsOnMethods = "testLoginWithBookingAccount",

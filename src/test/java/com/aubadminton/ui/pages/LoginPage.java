@@ -37,6 +37,9 @@ public class LoginPage {
         user.sendKeys(username);
         driver.findElement(passwordInput).sendKeys(password);
         wait.until(ExpectedConditions.elementToBeClickable(loginButton)).click();
+        wait.until(d -> d.getCurrentUrl().endsWith("/index.html")
+                || d.getCurrentUrl().contains("/admin/dashboard.html")
+                || d.findElements(globalError).stream().anyMatch(WebElement::isDisplayed));
     }
 
     public boolean isGlobalErrorDisplayed() {
@@ -44,6 +47,14 @@ public class LoginPage {
             return wait.until(ExpectedConditions.visibilityOfElementLocated(globalError)).isDisplayed();
         } catch (TimeoutException e) {
             return false;
+        }
+    }
+
+    public String globalErrorText() {
+        try {
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(globalError)).getText();
+        } catch (TimeoutException e) {
+            return "";
         }
     }
 }

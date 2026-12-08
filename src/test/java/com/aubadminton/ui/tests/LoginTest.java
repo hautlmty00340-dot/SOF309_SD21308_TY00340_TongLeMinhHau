@@ -29,10 +29,12 @@ public class LoginTest extends BaseUiTest {
                 .register("UI Test User", registeredUsername, phoneDigits, registeredPassword)
                 .waitForRedirectToLogin();
 
-        new LoginPage(driver).open(BASE_URL).login(registeredUsername, registeredPassword);
+        LoginPage loginPage = new LoginPage(driver).open(BASE_URL);
+        loginPage.login(registeredUsername, registeredPassword);
 
         Assert.assertTrue(driver.getCurrentUrl().endsWith("index.html"),
-                "Dang nhap hop le phai chuyen ve index.html, URL thuc te: " + driver.getCurrentUrl());
+                "Dang nhap hop le phai chuyen ve index.html, URL thuc te: " + driver.getCurrentUrl()
+                        + "; loi UI: " + loginPage.globalErrorText());
     }
 
     @DataProvider(name = "invalidLoginAccounts")
