@@ -1,6 +1,7 @@
 package com.aubadminton.ui;
 
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.testng.annotations.AfterClass;
@@ -34,7 +35,13 @@ public abstract class BaseUiTest {
             options.addArguments("--disable-dev-shm-usage");
         }
         driver = new ChromeDriver(options);
-        driver.manage().window().maximize();
+        if (System.getenv("CI") != null) {
+            // In headless Chrome, maximize() can reset the requested 1366x900
+            // viewport to the runner's smaller virtual desktop and cover form buttons.
+            driver.manage().window().setSize(new Dimension(1366, 900));
+        } else {
+            driver.manage().window().maximize();
+        }
         CURRENT_DRIVER.set(driver);
     }
 
