@@ -116,7 +116,53 @@
             </build>
         </profile>
         <profile>
-            <!-- TestNG controller suite, khong can SQL Server/Chrome: mvn test -Ptestng -->
+            <!-- Ten profile theo repo mau: mvn test -Pjunit (chi JUnit 5 ControllerTest, khong can Chrome/SQL Server).
+                 Giong hanh vi mac dinh cua "mvn test", dat ten ro rang de khop bang Y4 cua de bai. -->
+            <id>junit</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <includes>
+                                <include>**/controller/*Test.java</include>
+                            </includes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Ten profile theo repo mau: mvn test -Pselenium [-Dgroups=smoke]. Giong ui-smoke
+                 (can Chrome + app AU Badminton + SQL Server dang chay o localhost:8080). -->
+            <id>selenium</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <excludes combine.self="override">
+                            </excludes>
+                            <suiteXmlFiles>
+                                <suiteXmlFile>testng.xml</suiteXmlFile>
+                            </suiteXmlFiles>
+                        </configuration>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.apache.maven.surefire</groupId>
+                                <artifactId>surefire-testng</artifactId>
+                                <version>3.1.2</version>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- TestNG controller suite, khong can SQL Server/Chrome: mvn test -Ptestng
+                 Chi chay nhom smoke: mvn test -Ptestng -Dgroups=smoke -->
             <id>testng</id>
             <build>
                 <plugins>

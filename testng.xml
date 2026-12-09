@@ -8,6 +8,7 @@
     <!-- Chay: mvn test -Pui-smoke -Dgroups=smoke (can Chrome + app AU Badminton + SQL Server dang chay) -->
     <test name="UiTests">
         <classes>
+            <class name="com.aubadminton.ui.tests.RegisterTest"/>
             <class name="com.aubadminton.ui.tests.LoginTest"/>
             <class name="com.aubadminton.ui.tests.CrudTest"/>
             <class name="com.aubadminton.ui.tests.CourtBrowsingTest"/>

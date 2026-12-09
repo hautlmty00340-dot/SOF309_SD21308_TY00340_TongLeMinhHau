@@ -1,6 +1,7 @@
 package com.aubadminton.ui.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -36,13 +37,29 @@ public class RegisterPage {
     }
 
     public RegisterPage register(String fullname, String username, String vietnamPhoneDigits, String password) {
+        return register(fullname, username, vietnamPhoneDigits, password, password);
+    }
+
+    /** Dien form voi confirmPassword rieng (dung cho ca xac nhan mat khau khong khop) roi bam Dang Ky. */
+    public RegisterPage register(String fullname, String username, String vietnamPhoneDigits,
+                                 String password, String confirmPassword) {
         driver.findElement(fullnameInput).sendKeys(fullname);
         driver.findElement(usernameInput).sendKeys(username);
         driver.findElement(phoneInput).sendKeys(vietnamPhoneDigits);
         driver.findElement(passwordInput).sendKeys(password);
-        driver.findElement(confirmPasswordInput).sendKeys(password);
+        driver.findElement(confirmPasswordInput).sendKeys(confirmPassword);
         wait.until(ExpectedConditions.elementToBeClickable(signupButton)).click();
         return this;
+    }
+
+    /** Doi cho loi validate phia client (id err-xxx) hien thi roi tra ve noi dung; "" neu khong hien. */
+    public String errorTextOf(String fieldId) {
+        By error = By.id("err-" + fieldId);
+        try {
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(error)).getText();
+        } catch (TimeoutException e) {
+            return "";
+        }
     }
 
     /** Dang ky thanh cong se redirect ve login.html sau ~1.5s (setTimeout phia client). */
