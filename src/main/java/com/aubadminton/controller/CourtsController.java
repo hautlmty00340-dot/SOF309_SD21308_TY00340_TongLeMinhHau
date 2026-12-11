@@ -93,7 +93,7 @@ public class CourtsController {
         }
     }
 
-    private static BigDecimal parsePrice(Object price) {
+    static BigDecimal parsePrice(Object price) {
         if (price == null) throw new IllegalArgumentException("Thiếu giá thuê");
         try {
             BigDecimal value = new BigDecimal(price.toString().trim());

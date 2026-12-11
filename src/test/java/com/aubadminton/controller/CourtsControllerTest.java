@@ -227,4 +227,13 @@ class CourtsControllerTest {
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
         verify(db, never()).update(anyString(), any(Object[].class));
     }
+
+    @Test
+    @DisplayName("Exception Testing: giá sân âm hoặc không hợp lệ phải ném IllegalArgumentException")
+    void testParsePriceThrowsOnInvalidValues() {
+        assertThrows(IllegalArgumentException.class, () -> CourtsController.parsePrice("-50000"));
+        assertThrows(IllegalArgumentException.class, () -> CourtsController.parsePrice("0"));
+        assertThrows(IllegalArgumentException.class, () -> CourtsController.parsePrice("abc"));
+        assertThrows(IllegalArgumentException.class, () -> CourtsController.parsePrice(null));
+    }
 }
