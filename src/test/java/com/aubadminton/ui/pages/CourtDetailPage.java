@@ -46,7 +46,10 @@ public class CourtDetailPage {
                 dateField, futureDate);
         wait.until(ExpectedConditions.elementToBeClickable(quickSlot0600)).click();
         WebElement submit = wait.until(ExpectedConditions.visibilityOfElementLocated(submitButton));
-        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", submit);
+        // style.css dat scroll-behavior:smooth toan trang; ep behavior:'instant' de cuon xong
+        // ngay truoc khi bam, tranh ElementClickInterceptedException (xem RegisterPage.register).
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block:'center', behavior:'instant'});", submit);
         wait.until(ExpectedConditions.elementToBeClickable(submitButton)).click();
     }
 

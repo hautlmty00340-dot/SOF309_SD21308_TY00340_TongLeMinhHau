@@ -1,8 +1,10 @@
 package com.aubadminton.ui.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -48,7 +50,14 @@ public class RegisterPage {
         driver.findElement(phoneInput).sendKeys(vietnamPhoneDigits);
         driver.findElement(passwordInput).sendKeys(password);
         driver.findElement(confirmPasswordInput).sendKeys(confirmPassword);
-        wait.until(ExpectedConditions.elementToBeClickable(signupButton)).click();
+        WebElement signup = wait.until(ExpectedConditions.elementToBeClickable(signupButton));
+        // style.css dat "scroll-behavior: smooth" cho ca trang, nen scrollIntoView mac dinh
+        // (behavior:'auto') cuon co hieu ung thay vi tuc thi; neu bam ngay sau do, Selenium tinh
+        // toa do click luc trang con dang cuon do dang, trung vao vi tri sai va bi
+        // ElementClickInterceptedException. Ep behavior:'instant' de cuon xong ngay truoc khi bam.
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block:'center', behavior:'instant'});", signup);
+        signup.click();
         return this;
     }
 

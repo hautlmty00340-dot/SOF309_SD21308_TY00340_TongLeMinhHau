@@ -1,6 +1,7 @@
 package com.aubadminton.ui.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -36,6 +37,12 @@ public class CourtsPage {
     /** Bam vao sân dau tien trong danh sach de chuyen sang court-detail.html. */
     public void openFirstCourtDetail() {
         List<WebElement> links = wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(bookNowLinks));
-        wait.until(ExpectedConditions.elementToBeClickable(links.get(0))).click();
+        WebElement link = wait.until(ExpectedConditions.elementToBeClickable(links.get(0)));
+        // style.css dat "scroll-behavior: smooth" toan trang; ep behavior:'instant' de cuon xong
+        // ngay truoc khi bam, tranh click luc trang con dang cuon do dang gay
+        // ElementClickInterceptedException (xem giai thich trong RegisterPage.register).
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block:'center', behavior:'instant'});", link);
+        link.click();
     }
 }

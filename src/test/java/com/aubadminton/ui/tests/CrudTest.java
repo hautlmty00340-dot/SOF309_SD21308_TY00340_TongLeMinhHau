@@ -53,7 +53,10 @@ public class CrudTest extends BaseUiTest {
         new CourtsPage(driver).open(BASE_URL).openFirstCourtDetail();
 
         CourtDetailPage detail = new CourtDetailPage(driver).waitUntilLoaded();
-        detail.bookDaysFromNow(20);
+        // Ngay dat san phu thuoc thoi diem chay (thay vi co dinh +20 ngay) de tranh trung lich
+        // voi booking cua lan chay truoc tren cung CSDL demo chua don dep (xem ghi chu lop nay).
+        long daysFromNow = 20 + (System.currentTimeMillis() / 1000) % 300;
+        detail.bookDaysFromNow((int) daysFromNow);
 
         Assert.assertTrue(detail.isBookingSuccessShown(),
                 "Phai hien modal 'Dat San Thanh Cong' sau khi gui booking hop le");

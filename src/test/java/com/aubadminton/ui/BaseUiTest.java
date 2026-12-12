@@ -35,13 +35,11 @@ public abstract class BaseUiTest {
             options.addArguments("--disable-dev-shm-usage");
         }
         driver = new ChromeDriver(options);
-        if (System.getenv("CI") != null) {
-            // In headless Chrome, maximize() can reset the requested 1366x900
-            // viewport to the runner's smaller virtual desktop and cover form buttons.
-            driver.manage().window().setSize(new Dimension(1366, 900));
-        } else {
-            driver.manage().window().maximize();
-        }
+        // maximize() dung do phan giai man hinh that cua may dang chay; tren man hinh thap hon 900px
+        // (vd laptop 1366x768) no se thu nho cua so lai duoi muc can thiet va tai hien dung loi
+        // ElementClickInterceptedException ma comment tren da ghi nhan. Dung setSize co dinh cho moi
+        // truong hop (local va CI) de dam bao chieu cao vung nhin luon du lon, khong phu thuoc man hinh.
+        driver.manage().window().setSize(new Dimension(1366, 900));
         CURRENT_DRIVER.set(driver);
     }
 

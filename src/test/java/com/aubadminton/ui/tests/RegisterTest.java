@@ -18,11 +18,18 @@ public class RegisterTest extends BaseUiTest {
         return "ui_reg_" + (System.currentTimeMillis() % 1_000_000L);
     }
 
+    /** So dien thoai hop le (^[35789]\d{8}$) nhung rieng cho tung lan chay, tranh bi server
+     *  tu choi do trung so dien thoai da dang ky o lan chay truoc (khac voi username, so dien
+     *  thoai truoc day bi hardcode "391234567" nen chi dang ky thanh cong duoc 1 lan duy nhat). */
+    private static String uniquePhone() {
+        return "3" + String.format("%08d", System.currentTimeMillis() % 100_000_000L);
+    }
+
     @Test(groups = {"smoke", "regression"},
             description = "Dang ky voi du lieu hop le phai chuyen ve trang dang nhap")
     public void testRegisterSuccessRedirectsToLogin() {
         RegisterPage page = new RegisterPage(driver).open(BASE_URL);
-        page.register("UI Register User", uniqueUsername(), "391234567", VALID_PASSWORD);
+        page.register("UI Register User", uniqueUsername(), uniquePhone(), VALID_PASSWORD);
         page.waitForRedirectToLogin();
 
         Assert.assertTrue(driver.getCurrentUrl().contains("login.html"),
