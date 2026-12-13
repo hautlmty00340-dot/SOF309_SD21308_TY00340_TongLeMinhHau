@@ -192,39 +192,44 @@ public class BookingsController {
         LocalDate from = "month".equals(mode) ? LocalDate.of(year, month, 1) : LocalDate.of(year, 1, 1);
         LocalDate to = "month".equals(mode) ? from.plusMonths(1) : from.plusYears(1);
         String bucket = "month".equals(mode) ? "DAY([date])" : "MONTH([date])";
-        List<Map<String, Object>> rows = db.queryForList(
-                "SELECT " + bucket + " AS bucket, COUNT(*) AS total, " +
-                "SUM(CASE WHEN status='CONFIRMED' THEN 1 ELSE 0 END) AS confirmed, " +
-                "SUM(CASE WHEN status='PENDING' THEN 1 ELSE 0 END) AS pending, " +
-                "SUM(CASE WHEN status='CANCELLED' THEN 1 ELSE 0 END) AS cancelled, " +
-                "SUM(CASE WHEN status='CONFIRMED' THEN court_amount ELSE 0 END) AS revenue " +
-                "FROM bookings WHERE [date]>=? AND [date]<? GROUP BY " + bucket + " ORDER BY bucket",
-                from.toString(), to.toString());
-        int count = "month".equals(mode) ? from.lengthOfMonth() : 12;
-        List<Map<String, Object>> chart = new ArrayList<>();
-        long total = 0, confirmed = 0, pending = 0, cancelled = 0;
-        BigDecimal revenue = BigDecimal.ZERO;
-        for (int i = 1; i <= count; i++) {
-            Map<String, Object> point = new HashMap<>();
-            point.put("period", i); point.put("total", 0); point.put("confirmed", 0);
-            point.put("pending", 0); point.put("cancelled", 0); point.put("revenue", BigDecimal.ZERO);
-            chart.add(point);
+        try {
+            List<Map<String, Object>> rows = db.queryForList(
+                    "SELECT " + bucket + " AS bucket, COUNT(*) AS total, " +
+                    "SUM(CASE WHEN status='CONFIRMED' THEN 1 ELSE 0 END) AS confirmed, " +
+                    "SUM(CASE WHEN status='PENDING' THEN 1 ELSE 0 END) AS pending, " +
+                    "SUM(CASE WHEN status='CANCELLED' THEN 1 ELSE 0 END) AS cancelled, " +
+                    "SUM(CASE WHEN status='CONFIRMED' THEN court_amount ELSE 0 END) AS revenue " +
+                    "FROM bookings WHERE [date]>=? AND [date]<? GROUP BY " + bucket + " ORDER BY bucket",
+                    from.toString(), to.toString());
+            int count = "month".equals(mode) ? from.lengthOfMonth() : 12;
+            List<Map<String, Object>> chart = new ArrayList<>();
+            long total = 0, confirmed = 0, pending = 0, cancelled = 0;
+            BigDecimal revenue = BigDecimal.ZERO;
+            for (int i = 1; i <= count; i++) {
+                Map<String, Object> point = new HashMap<>();
+                point.put("period", i); point.put("total", 0); point.put("confirmed", 0);
+                point.put("pending", 0); point.put("cancelled", 0); point.put("revenue", BigDecimal.ZERO);
+                chart.add(point);
+            }
+            for (Map<String, Object> row: rows) {
+                int index = ((Number) row.get("bucket")).intValue() - 1;
+                Map<String, Object> point = chart.get(index);
+                for (String key: List.of("total", "confirmed", "pending", "cancelled", "revenue")) point.put(key, row.get(key));
+                total += ((Number) row.get("total")).longValue();
+                confirmed += ((Number) row.get("confirmed")).longValue();
+                pending += ((Number) row.get("pending")).longValue();
+                cancelled += ((Number) row.get("cancelled")).longValue();
+                revenue = revenue.add((BigDecimal) row.get("revenue"));
+            }
+            Map<String, Object> data = new HashMap<>();
+            data.put("total", total); data.put("confirmed", confirmed); data.put("pending", pending);
+            data.put("cancelled", cancelled); data.put("revenue", revenue); data.put("series", chart);
+            Map<String, Object> response = result(true, "OK"); response.put("data", data);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            LOG.error("Revenue report failed: mode={}, year={}, month={}", mode, year, month, e);
+            return ResponseEntity.internalServerError().body(result(false, "Không thể tải báo cáo doanh thu"));
         }
-        for (Map<String, Object> row: rows) {
-            int index = ((Number) row.get("bucket")).intValue() - 1;
-            Map<String, Object> point = chart.get(index);
-            for (String key: List.of("total", "confirmed", "pending", "cancelled", "revenue")) point.put(key, row.get(key));
-            total += ((Number) row.get("total")).longValue();
-            confirmed += ((Number) row.get("confirmed")).longValue();
-            pending += ((Number) row.get("pending")).longValue();
-            cancelled += ((Number) row.get("cancelled")).longValue();
-            revenue = revenue.add((BigDecimal) row.get("revenue"));
-        }
-        Map<String, Object> data = new HashMap<>();
-        data.put("total", total); data.put("confirmed", confirmed); data.put("pending", pending);
-        data.put("cancelled", cancelled); data.put("revenue", revenue); data.put("series", chart);
-        Map<String, Object> response = result(true, "OK"); response.put("data", data);
-        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
