@@ -35,8 +35,8 @@ Cổng thanh toán thật, SMS/email, phần cứng IoT, triển khai production
 
 - **Bắt đầu:** JDK/Maven/SQL Server sẵn sàng, DB đã migrate, cấu hình kết nối hợp lệ.
 - **Kết thúc:** ghi kết quả từng test case, lưu log lỗi và bằng chứng; chỉ đánh dấu đạt khi quan sát thực tế.
-- Lần xác minh cục bộ ngày 08/12/2026: `mvn test` đạt 81/81 JUnit 5; `mvn test -Ptestng` đạt 8/8 TestNG controller test và `mvn test -Ptestng -Dgroups=smoke` đạt 4/4 (dùng mock, không cần DB thật). Kết quả này thuộc checkout đang kiểm tra.
-- Artifact Selenium ngày 03/12/2026 ghi 39 ca nhưng tên lớp không khớp mã UI hiện tại; không dùng làm kết quả hiện tại. Hai ca duyệt danh sách/chi tiết sân đã được bổ sung và biên dịch, nhưng UI suite chưa chạy lại.
+- Lần xác minh cục bộ ngày 13/12/2026: `mvn test` đạt 82/82 JUnit 5; `mvn test -Ptestng` đạt 8/8 TestNG controller test và `mvn test -Ptestng -Dgroups=smoke` đạt 4/4 (dùng mock, không cần DB thật). Kết quả này thuộc checkout đang kiểm tra.
+- Artifact Selenium ngày 03/12/2026 ghi 39 ca nhưng tên lớp không khớp mã UI hiện tại; không dùng làm kết quả hiện tại. UI suite đã được chạy lại và ổn định ngày 12/12/2026 (commit `819ec1e`, "Fix Selenium UI click/data flakiness"): `mvn test -Pui-smoke` đạt 12/12 trên `RegisterTest`, `LoginTest`, `CrudTest`, `CourtBrowsingTest` (cần Chrome + SQL Server có dữ liệu test riêng).
 - Lệnh mặc định không chạy Selenium. Chạy UI smoke bằng `mvn test -Pui-smoke -Dgroups=smoke`; chạy đủ smoke/regression bằng `mvn test -Pui-smoke`. Cả hai cần ứng dụng, SQL Server có dữ liệu test riêng và Chrome; suite tạo tài khoản và booking.
 - Chạy riêng nhóm TestNG smoke không cần SQL Server bằng `mvn test -Ptestng -Dgroups=smoke`.
 - Các ca thủ công trong `TEST_CASES.md` phải được giữ trạng thái riêng; không cộng vào tổng tự động hoặc coi “Chưa chạy” là đạt.
