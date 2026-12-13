@@ -20,14 +20,14 @@ Yêu cầu AI đọc lại code controller thật (không phải test) để tì
 
 | # | Quyết định | Lý do |
 |---|---|---|
-| 1 | **Cần áp dụng trước khi nộp.** Đây là bug thật cùng loại với lỗi đã tìm thấy và sửa ở Tuần 2, để nguyên sẽ bị giáo viên hỏi "tại sao chỉ sửa 1 chỗ mà không rà soát toàn bộ file". | Rủi ro cao, sửa đơn giản (thêm try-catch), không đổi hành vi khi không có lỗi. |
+| 1 | **Đã áp dụng** (commit `8df5711`). Đây là bug thật cùng loại với lỗi đã tìm thấy và sửa ở Tuần 2, để nguyên sẽ bị giáo viên hỏi "tại sao chỉ sửa 1 chỗ mà không rà soát toàn bộ file". | Rủi ro cao, sửa đơn giản (thêm try-catch), không đổi hành vi khi không có lỗi. |
 | 2 | **Không áp dụng ngay.** Tách class dùng chung là refactor đúng nhưng không bắt buộc để chấm điểm Y1-Y6; để tránh phá vỡ test hiện có sát ngày nộp. Ghi nhận lại để làm sau nếu còn thời gian. | Đúng tinh thần "không chú trọng lập trình" của đề bài — ưu tiên kiểm thử hơn refactor. |
 | 3 | **Không áp dụng ngay**, nhưng ghi nhận là rủi ro đã biết. Trong môi trường hiện tại (SQL Server + driver cố định), hành vi ép kiểu vẫn đúng; chỉ rủi ro nếu đổi driver/cấu hình sau này. | Không có bằng chứng lỗi xảy ra thật trong môi trường đang test. |
 | 4 | **Không áp dụng.** Chỉ là nit về đặt tên, không ảnh hưởng hành vi hay điểm số; để nguyên tránh thay đổi không cần thiết sát ngày nộp. | Rủi ro thấp nhất trong 5 đề xuất, không đáng để đổi code đã test pass. |
 | 5 | **Giữ nguyên nhánh plaintext**, ghi rõ trong báo cáo đây là giới hạn đã biết của bản demo, không phải lỗi sót khi bảo vệ bị hỏi. | Không rõ các tài khoản demo cũ (nếu có) có đang được dùng để chấm bài hay không; xoá nhầm có thể khiến tài khoản demo không đăng nhập được giữa buổi bảo vệ. |
 
 ## Xác minh sau khi áp dụng mục #1
-Chưa áp dụng trong lần ghi nhật ký này — mục #1 cần sửa code thật và chạy lại `mvn test` để xác nhận không phá vỡ `BookingsControllerTest`/`ControllerTestNG` trước khi coi là xong.
+Đã bọc `revenue()` trong try-catch, log lỗi bằng `LOG.error(...)` và trả `internalServerError()` với JSON `success=false` giống các endpoint khác (commit `8df5711`). Chạy lại `mvn test`: `BUILD SUCCESS`, `BookingsControllerTest` vẫn 27/27 pass, tổng 82/82 — không có test nào bị vỡ do thay đổi này.
 
 ## Ghi chú
 Không tự ý sửa code nghiệp vụ khi AI chỉ mới đề xuất; mọi thay đổi thật trong file `.java` đều phải chạy lại `mvn test` để xác nhận còn pass trước khi commit.
