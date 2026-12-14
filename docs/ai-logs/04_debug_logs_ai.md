@@ -65,3 +65,11 @@ vị trí lỗi (`BookingsController.java:129-131`) và bọc hai lệnh `LocalT
 trả `ResponseEntity.internalServerError()` kèm JSON `success=false` khi parse lỗi — đúng hợp đồng mà test đã
 viết sẵn, không đổi logic nghiệp vụ nào khác. Chạy lại `mvn test`: **45/45 pass, BUILD SUCCESS**. Chi tiết fix
 xem `docs/ai-logs/02_junit_script_ai.md`.
+
+## Cập nhật trạng thái về sau
+
+Các câu “chưa chạy thực tế” trong phần lỗi Tomcat mô tả **thời điểm dựng khung Tuần 3–5**. Chúng không còn là trạng thái hiện tại: sau đó sinh viên chạy suite UI thật, sửa lỗi click/data flakiness trong commit `819ec1e` (12/12/2026), và xác nhận `mvn test -Pui-smoke` đạt 12/12 trên `RegisterTest`, `LoginTest`, `CrudTest`, `CourtBrowsingTest`. Sandbox vẫn là lý do phiên AI lúc dựng khung không thể tự khởi động app; việc đó không ngăn lần chạy thật của sinh viên về sau.
+
+### Prompt/yêu cầu, đầu ra và phần sinh viên thực hiện
+
+Yêu cầu khi xử lý là điều tra lỗi click Selenium và dữ liệu trùng khi chạy lặp, sửa thao tác cuộn/click cùng dữ liệu đăng ký/booking, rồi chạy lại UI suite. Đây là tóm tắt từ phần việc được commit, không phải trích nguyên văn prompt. Đầu ra được dùng gồm cuộn tức thời (`behavior:'instant'`), viewport 1366×900 cố định, số điện thoại đăng ký duy nhất và ngày booking tính theo timestamp. Sinh viên áp dụng các thay đổi, commit và ghi nhận lần chạy thật; AI hỗ trợ phân tích nguyên nhân và đề xuất hướng sửa.

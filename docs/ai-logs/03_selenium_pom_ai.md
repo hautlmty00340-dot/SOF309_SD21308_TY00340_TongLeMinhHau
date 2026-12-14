@@ -67,6 +67,18 @@ các bước phụ thuộc nhau qua `dependsOnMethods` ở Tuần 4 giữ nguyê
   Server + Chrome để lấy bằng chứng theo đúng quy tắc của repo ("không khẳng định test đã pass nếu chưa
   chạy").
 
+### Cập nhật sau khi chạy thật (Tuần 6)
+
+Phần giới hạn phía trên phản ánh đúng trạng thái lúc dựng khung ở Tuần 3–4. Sau đó, sinh viên chạy suite trên máy có ứng dụng, SQL Server và Chrome, phát hiện rồi sửa lỗi click/data flakiness trong commit `819ec1e` (`Fix Selenium UI click/data flakiness, update report with passing results`, 12/12/2026).
+
+**Prompt/yêu cầu dùng khi xử lý lỗi:** điều tra lỗi click Selenium và dữ liệu trùng khi chạy lại; sửa thao tác cuộn/click và tạo dữ liệu đăng ký/booking duy nhất theo lần chạy; chạy lại `mvn test -Pui-smoke` và chỉ ghi nhận pass nếu có kết quả thật. Đây là tóm tắt yêu cầu theo phần việc được commit, không phải trích dẫn nguyên văn prompt.
+
+**Đầu ra được dùng:** sửa `scrollIntoView` sang `behavior:'instant'` trong `RegisterPage`, `CourtsPage`, `CourtDetailPage` để tránh click khi CSS `scroll-behavior:smooth` còn đang cuộn; đặt viewport 1366×900 cố định trong `BaseUiTest`; tạo số điện thoại duy nhất trong `RegisterTest`; tính ngày đặt sân theo timestamp trong `CrudTest` để tránh trùng dữ liệu cũ.
+
+**Phần sinh viên chỉnh sửa:** các thay đổi trên nằm trong commit do sinh viên thực hiện; sinh viên cập nhật code test và báo cáo sau khi quan sát lỗi thực tế. AI hỗ trợ phân tích và đề xuất cách sửa, còn quyết định chạy lại và ghi nhận kết quả dựa trên lần chạy của sinh viên.
+
+**Trạng thái kiểm chứng:** đã chạy thật `mvn test -Pui-smoke`, đạt **12/12** trên `RegisterTest`, `LoginTest`, `CrudTest`, `CourtBrowsingTest`. Đây là kết quả sau sửa flakiness ở Tuần 6; không thay đổi sự thật lịch sử rằng trong phiên dựng khung ban đầu, Selenium mới chỉ biên dịch sạch.
+
 ## Cách chạy thật (để sinh viên tự xác nhận)
 ```
 # 1) Bảo đảm AuDB đã migrate và SQL Server đang chạy, rồi khởi động app:

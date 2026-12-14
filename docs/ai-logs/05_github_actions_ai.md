@@ -53,3 +53,15 @@ hoạt Actions trong phiên làm việc này. Một số điểm sinh viên cầ
 - Nhóm `smoke` trong `testng.xml` có thực sự pass khi chạy headless (khác môi trường Chrome có giao diện
   dùng khi dựng Tuần 3–4 ở local) — ghi lại ở `docs/ai-logs/04_debug_logs_ai.md` nếu phát sinh lỗi mới dạng
   `ElementClickInterceptedException`/`TimeoutException` khi chạy headless.
+
+## Cập nhật kiểm chứng sau khi push
+
+Trạng thái phía trên mô tả đúng lúc cấu hình workflow ở Tuần 5: khi đó pipeline mới được tạo, chưa có lượt chạy Actions để xác nhận. Theo tab **Actions** của repo, từ run **#25** trở đi cả hai job `test` và `ui-smoke` đều xanh sau khi sửa Selenium flakiness ở commit `819ec1e`. Ba lần chạy gần nhất tại thời điểm cập nhật nhật ký đều có trạng thái **Success** và tạo artifact `test-reports` / `test-execution-results`.
+
+**Prompt/yêu cầu thực tế:** giữ pipeline hai job đã cấu hình, xử lý Selenium flakiness sau khi có kết quả chạy CI, và đối chiếu lại các lượt chạy cùng artifact trước khi ghi trạng thái thành công. Đây là tóm tắt yêu cầu theo công việc đã làm, không phải trích nguyên văn prompt.
+
+**Đầu ra được dùng:** giữ nguyên job Unit Test; job Selenium smoke chạy headless với SQL Server service; artifact chứa báo cáo và kết quả thực thi được tải lên kể cả khi job fail.
+
+**Phần sinh viên chỉnh sửa:** sinh viên sửa độ ổn định Selenium trong commit `819ec1e`, push thay đổi, theo dõi Actions và xác nhận artifact. AI hỗ trợ thiết kế cấu hình CI và phân tích lỗi; trạng thái xanh được ghi nhận từ lượt chạy GitHub Actions thật.
+
+**Giới hạn của ghi nhận:** trạng thái này dựa trên thông tin hiển thị trong tab Actions của repo; đây là workflow cụ thể tại thời điểm cập nhật, không khẳng định mọi lần chạy tương lai đều xanh.

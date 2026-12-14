@@ -26,3 +26,19 @@ Rà soát báo cáo AU Badminton theo mã nguồn hiện có và các yêu cầu
 ## Giới hạn
 
 AI đã đề xuất và sửa mã test/tài liệu; sinh viên cần tự xem lại từng assertion, chạy Selenium trên môi trường kiểm thử và bổ sung ảnh/report thực tế trước khi bảo vệ. Không xem artifact Selenium lịch sử 39/39 là kết quả của mã hiện tại.
+
+## Cập nhật sau lần rà soát ngày 12/12/2026
+
+Phần kiểm chứng phía trên giữ lại mốc lịch sử ngày 08/12/2026. Sau đó, sinh viên bổ sung/sửa độ ổn định UI và cập nhật báo cáo theo kết quả thật:
+
+- `mvn test -Pui-smoke`: **12/12 pass** trên `RegisterTest`, `LoginTest`, `CrudTest`, `CourtBrowsingTest`, sau sửa click và dữ liệu flakiness ở commit `819ec1e`.
+- JUnit 5: báo cáo dự án được cập nhật lên **82/82**; commit `819ec1e` ghi rõ số liệu này.
+- GitHub Actions: theo tab Actions của repo, cả hai job chạy xanh từ run #25 trở đi; ba lần gần nhất có trạng thái Success và artifact `test-reports` / `test-execution-results`.
+
+**Prompt/yêu cầu:** dùng repo mẫu để rà thiếu sót, bổ sung phần test/report còn thiếu, chạy lại UI sau khi sửa flakiness và đồng bộ báo cáo với các kết quả thật. Mục này tóm tắt công việc đã giao, không trích nguyên văn prompt.
+
+**Đầu ra được dùng:** `ControllerTestNG`, suite `testng-api.xml`, profile Maven `testng`, hai ca Selenium duyệt sân và cập nhật tài liệu/báo cáo; sau đó báo cáo được cập nhật theo mốc UI 12/12 và JUnit 82/82.
+
+**Phần sinh viên chỉnh sửa:** sinh viên rà lại kết quả, chạy suite UI trên môi trường có app/SQL Server/Chrome, sửa test data/click và cập nhật báo cáo. AI hỗ trợ đối chiếu repo mẫu và đề xuất/bổ sung test, nhưng trạng thái pass chỉ được ghi sau khi có lần chạy xác nhận.
+
+Các số liệu 81/81 JUnit và 8/8 TestNG ở phần trên là ảnh chụp kiểm chứng ngày 08/12, không phải số liệu mới nhất. Selenium 12/12 là số lượt test thực thi của suite UI tại mốc 12/12; hai số đo này thuộc các suite khác nhau.
